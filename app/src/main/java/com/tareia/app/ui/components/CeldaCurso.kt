@@ -50,7 +50,7 @@ internal fun CeldaCurso(
         modifier
             .size(lado * escalaFuente)
             .background(familia.contenedor, FormaCelda)
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = "Editar $nombre", onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = "Ver $nombre", onClick = onClick) else Modifier)
             .clearAndSetSemantics { contentDescription = descripcion; if (onClick != null) role = Role.Button }
             .padding(8.dp)
     ) {
@@ -76,7 +76,7 @@ internal fun CeldaCurso(
 internal fun SimboloCurso(simbolo: String, familia: Familia, modifier: Modifier = Modifier, fijo: Boolean = false) {
     val densidad = LocalDensity.current
     val escala = if (fijo) 1f else densidad.fontScale.coerceIn(1f, 1.6f)
-    val lado = if (fijo) 28.dp else 34.dp * escala
+    val lado = if (fijo) 28.dp else 44.dp * escala
     val texto = if (fijo) with(densidad) { 12.dp.toSp() } else 14.sp
     Box(
         modifier.size(lado).background(familia.contenedor, FormaCelda).clearAndSetSemantics { },

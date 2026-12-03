@@ -1,0 +1,49 @@
+{
+  "version": "2.1",
+  "versionCode": 11,
+  "fecha": "2026-12-02",
+  "unitarias_debug": {
+    "tests": 125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android": {
+    "interfaz": {
+      "pruebas": 48,
+      "resultado": "OK",
+      "evidencia": "ui.txt"
+    },
+    "widgets": {
+      "pruebas": 9,
+      "resultado": "OK",
+      "evidencia": "widgets.txt"
+    },
+    "pin_guardado": {
+      "pruebas": 1,
+      "resultado": "OK",
+      "evidencia": "pin.txt"
+    }
+  },
+  "cambios": [
+    "Tarjetas de tareas compactas sin nombre de curso repetido",
+    "Panorama académico visible sin desplegar y sin lista de próximos vencimientos",
+    "Cuadros de cursos con detalles y edición; selector foto/documento al importar",
+    "Iconos de importar/audio unificados en app y widgets",
+    "Más con textos cortos; tarjeta Archivos e imágenes retirada"
+  ],
+  "nuevas_comprobaciones": "Cuatro casos UI: tarjeta sin nombre redundante, panorama abierto, selector de dos opciones y edición desde un cuadro.",
+  "conservacion": "32 archivos Kotlin del paquete raíz idénticos: datos, autenticación, IA, reglas y sincronización conservados.",
+  "instalacion": "Debug actualizado en Redmi mediante install -r, sin borrar datos. Release firmado con la clave existente; no instalado sobre debug.",
+  "limites": [
+    "Imágenes de prueba con datos ficticios.",
+    "Sin nueva certificación remota de Google Calendar, Moodle o Gemini.",
+    "Las confirmaciones, validaciones y errores se conservan aunque se reduzcan los textos informativos."
+  ]
+}

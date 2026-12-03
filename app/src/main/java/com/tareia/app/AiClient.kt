@@ -12,12 +12,12 @@ data class AiConfig(val endpoint: String, val model: String, val apiKey: String)
 object AiSettings {
     private const val PREF = "tareia_ai"
     fun load(context: Context) = AiConfig(
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString("endpoint", "").orEmpty(),
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString("model", "").orEmpty(),
+        AccountStorage.context(context).getSharedPreferences(PREF, Context.MODE_PRIVATE).getString("endpoint", "").orEmpty(),
+        AccountStorage.context(context).getSharedPreferences(PREF, Context.MODE_PRIVATE).getString("model", "").orEmpty(),
         SecureTokenStore.readProtected(context, PREF, "api_key")
     )
     fun save(context: Context, endpoint: String, model: String, apiKey: String) {
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString("endpoint", endpoint.trim()).putString("model", model.trim()).apply()
+        AccountStorage.context(context).getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString("endpoint", endpoint.trim()).putString("model", model.trim()).apply()
         if (apiKey.isNotBlank()) SecureTokenStore.writeProtected(context, PREF, "api_key", apiKey.trim())
     }
     fun clearKey(context: Context) = SecureTokenStore.clearProtected(context, PREF, "api_key")

@@ -6,8 +6,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,205 +24,81 @@ import java.time.LocalDate
  */
 @Composable
 internal fun ImportScreen(
-    state: AppSnapshot,
-    workspace: ImportWorkspace,
-    isWorking: Boolean,
-    onWorkspaceChange: (ImportWorkspace) -> Unit,
-    onDocument: (Uri) -> Unit,
-    onCamera: (Bitmap) -> Unit,
-    onAnalyze: () -> Unit,
-    onSaveDrafts: () -> Unit,
-    onSaveNote: () -> Unit,
-    onOpenNotes: () -> Unit,
-    onClear: () -> Unit
+    state: AppSnapshot, workspace: ImportWorkspace, isWorking: Boolean,
+    onWorkspaceChange: (ImportWorkspace) -> Unit, onDocument: (Uri) -> Unit, onCamera: (Bitmap) -> Unit,
+    onAnalyze: () -> Unit, onSaveDrafts: () -> Unit, onSaveNote: () -> Unit,
+    onOpenNotes: () -> Unit, onClear: () -> Unit, onBack: () -> Unit = {}, onOpenTasks: () -> Unit = {}
 ) {
-    var confirmDiscardAll by remember { mutableStateOf(false) }
-    var confirmClear by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) onDocument(uri)
-    }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
-        if (bitmap != null) onCamera(bitmap)
-    }
-
-    PageHeading("Importar y reconocer", "PDF, imagen, texto o contenido compartido desde otra aplicación")
+    var clearDialog by remember { mutableStateOf(false) }
+    var replaceAction by remember { mutableStateOf("") }
+    var discardDialog by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) onDocument(it) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { if (it != null) onCamera(it) }
+    fun launch(action: String) { if (action == "file") picker.launch(arrayOf("application/pdf", "image/*", "text/plain", "text/csv", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) else camera.launch(null) }
+    fun choose(action: String) { if (workspace.extractedText.isNotBlank()) replaceAction = action else launch(action) }
+    TextButton(onBack) { Text("Volver sin perder el borrador") }
+    PageHeading("Revisar contenido", "Una sola importación para apuntes, tareas o ambos")
     SurfaceCard {
-        Text("El OCR se ejecuta en el dispositivo. Revisa las propuestas antes de guardarlas.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = { picker.launch(arrayOf("application/pdf", "image/*", "text/plain")) },
-                enabled = !isWorking,
-                modifier = Modifier.weight(1f)
-            ) { Text("Elegir archivo") }
-            OutlinedButton(
-                onClick = { camera.launch(null) }, enabled = !isWorking,
-                modifier = Modifier.weight(1f)
-            ) { Text("Tomar foto") }
+        Text("¿Qué deseas guardar?", style = MaterialTheme.typography.titleMedium)
+        listOf("note" to "Solo apunte", "tasks" to "Solo tareas", "both" to "Apunte y tareas").forEach { (mode, label) ->
+            FilterChip(workspace.saveMode == mode, { onWorkspaceChange(workspace.copy(saveMode = mode)) }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), enabled = !isWorking)
         }
-        if (isWorking) PuntoPensando(workspace.feedback.ifBlank { "Procesando…" })
-        else if (workspace.feedback.isNotBlank()) {
-            Text(workspace.feedback, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall)
+        if (workspace.saveMode != "tasks") {
+            Text("Destino del apunte · se guardará el texto extraído")
+            MaterialDestination(state, workspace.noteCourseId, workspace.noteFolderId) { course, folder -> onWorkspaceChange(workspace.copy(noteCourseId = course, noteFolderId = folder)) }
         }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton({choose("file")},enabled=!isWorking,modifier=Modifier.weight(1f)) {
+                Column(Modifier.padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {Icon(Icons.Outlined.DocumentScanner,null,Modifier.size(28.dp));Text("Elegir imagen, PDF o texto")}
+            }
+            FilledTonalButton({choose("camera")},enabled=!isWorking,modifier=Modifier.weight(1f)) {
+                Column(Modifier.padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {Icon(Icons.Outlined.PhotoCamera,null,Modifier.size(28.dp));Text("Tomar foto")}
+            }
+        }
+        if (isWorking) PuntoPensando("Procesando contenido…")
+        if (workspace.feedback.isNotBlank()) Text(workspace.feedback, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-
     if (workspace.extractedText.isNotBlank()) {
         SurfaceCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
-                Text("Borrador de importación", fontWeight = FontWeight.SemiBold)
-                TextButton(onClick = { confirmClear = true }, enabled = !isWorking) {
-                    Text("Limpiar proceso")
-                }
+            Text("Borrador compartido", style = MaterialTheme.typography.titleMedium)
+            Text("Cambiar de opción no vuelve a leer el archivo. Tu avance se conserva al navegar y al reiniciar.")
+            OutlinedTextField(workspace.documentTitle, { onWorkspaceChange(workspace.copy(documentTitle = it)) }, label = { Text("Título del contenido") }, modifier = Modifier.fillMaxWidth(), enabled = !isWorking)
+            OutlinedTextField(workspace.extractedText, { onWorkspaceChange(workspace.copy(extractedText = it, drafts = emptyList(), feedback = "Texto modificado. Genera propuestas si deseas crear nuevas tareas.")) }, label = { Text("Texto reconocido") }, minLines = 4, modifier = Modifier.fillMaxWidth(), enabled = !isWorking)
+            if (workspace.saveMode != "note") {
+                Text("Puedes generar sugerencias locales o enviar el texto a Gemini para proponer tareas. Nada se guarda hasta que confirmes.", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onAnalyze, enabled = !isWorking, modifier = Modifier.fillMaxWidth()) { Text("Proponer tareas con Gemini IA") }
+                TextButton({ onWorkspaceChange(workspace.copy(drafts = TaskExtractor.extract(workspace.extractedText, state.courses, workspace.source), proposalOrigin = "Local", feedback = "Revisa las propuestas antes de confirmar.")) }, enabled = !isWorking) { Text("Generar sugerencias locales") }
             }
-            Text("Tu avance se conserva al cambiar de pestaña y al volver a abrir la app.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = workspace.documentTitle,
-                onValueChange = { onWorkspaceChange(workspace.copy(documentTitle = it)) },
-                label = { Text("Título del apunte") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !isWorking
-            )
-            OutlinedTextField(
-                value = workspace.extractedText,
-                onValueChange = { newText ->
-                    onWorkspaceChange(workspace.copy(
-                        extractedText = newText,
-                        drafts = emptyList(),
-                        proposalOrigin = "Local",
-                        feedback = "Texto modificado. Vuelve a generar propuestas antes de guardarlas."
-                    ))
-                },
-                label = { Text("Texto reconocido") },
-                minLines = 4,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !isWorking
-            )
-            Text("Al pulsar Analizar se enviará el texto a Gemini (Firebase AI Logic). " +
-                 "Solo se guardarán actividades cuando las confirmes.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-            OutlinedButton(
-                onClick = onAnalyze,
-                enabled = !isWorking,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Analizar apunte con Gemini IA") }
-            TextButton(
-                onClick = {
-                    val proposals = TaskExtractor.extract(workspace.extractedText, state.courses, workspace.source)
-                    onWorkspaceChange(workspace.copy(
-                        drafts = proposals,
-                        proposalOrigin = "Local",
-                        feedback = "Se generaron ${proposals.size} propuesta(s) locales. Puedes descartarlas o corregirlas."
-                    ))
-                },
-                enabled = !isWorking
-            ) { Text("Volver a sugerencias locales (sin IA)") }
+            TextButton({ clearDialog = true }, enabled = !isWorking) { Text("Limpiar borrador") }
         }
-
-        if (workspace.drafts.isNotEmpty()) {
-            SurfaceCard {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle("Propuestas (${workspace.proposalOrigin}) · ${workspace.drafts.size}")
-                    TextButton(onClick = { confirmDiscardAll = true }, enabled = !isWorking) {
-                        Text("Descartar todas")
-                    }
-                }
-                Text("Puedes rechazar cualquier propuesta sin borrar el texto del apunte.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            workspace.drafts.forEachIndexed { index, draft ->
-                DraftEditor(
-                    draft = draft,
-                    courses = state.courses,
-                    enabled = !isWorking,
-                    onChange = { edited ->
-                        val updated = workspace.drafts.toMutableList().also { it[index] = edited }
-                        onWorkspaceChange(workspace.copy(drafts = updated))
-                    },
-                    onDiscard = {
-                        val remaining = workspace.drafts.toMutableList().also { it.removeAt(index) }
-                        onWorkspaceChange(workspace.copy(
-                            drafts = remaining,
-                            feedback = "Propuesta descartada. Quedan ${remaining.size} por revisar."
-                        ))
-                    }
-                )
-            }
-            val invalid = workspace.drafts.count { draft ->
-                draft.title.isBlank() || runCatching { LocalDate.parse(draft.dueDate) }.isFailure
-            }
-            if (invalid > 0) {
-                Text("$invalid propuesta(s) sin título o fecha válida. Corrígelas o descártalas antes de confirmar.",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            AppButton("Confirmar y guardar ${workspace.drafts.size} propuesta(s)",
-                onClick = onSaveDrafts,
-                enabled = !isWorking && invalid == 0)
-        } else {
-            SurfaceCard {
-                Text("Sin propuestas pendientes. Puedes conservar el texto, analizarlo otra vez o elegir un documento nuevo.",
-                    style = MaterialTheme.typography.bodyMedium)
+        if (workspace.saveMode != "note") {
+            if (workspace.drafts.isEmpty()) SurfaceCard { Text("No hay propuestas pendientes. Genera sugerencias para crear tareas, o elige Solo apunte.") }
+            else {
+                Text("Revisa ${workspace.drafts.size} propuesta(s) · ${workspace.proposalOrigin}", style = MaterialTheme.typography.titleMedium)
+                TextButton({ discardDialog = true }, enabled = !isWorking) { Text("Descartar todas las propuestas") }
+                workspace.drafts.forEachIndexed { index, draft -> DraftEditor(draft, state.courses, !isWorking,
+                    onChange = { edited -> onWorkspaceChange(workspace.copy(drafts = workspace.drafts.toMutableList().also { it[index] = edited })) },
+                    onDiscard = { onWorkspaceChange(workspace.copy(drafts = workspace.drafts.filterIndexed { i, _ -> i != index })) }) }
             }
         }
-
+        val invalid = workspace.saveMode != "note" && workspace.drafts.any { it.title.isBlank() || runCatching { LocalDate.parse(it.dueDate) }.isFailure }
+        val hasTasks = workspace.drafts.isNotEmpty() || state.tasks.any { it.importBatchId == workspace.batchId }
         SurfaceCard {
-            SectionTitle("Conservar el apunte original")
-            Text("Puedes guardar el texto aunque rechaces todas las propuestas de actividades.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall)
-            AppButton(
-                if (workspace.savedNoteId.isBlank()) "Guardar texto completo en Apuntes"
-                else "Actualizar apunte guardado",
-                onClick = onSaveNote,
-                enabled = !isWorking && workspace.documentTitle.isNotBlank()
-            )
-            if (workspace.savedNoteId.isNotBlank()) {
-                OutlinedButton(onClick = onOpenNotes, modifier = Modifier.fillMaxWidth()) {
-                    Text("Ver en Más → Apuntes")
-                }
-            }
-            if (workspace.feedback.isNotBlank() && !isWorking) {
-                Text(workspace.feedback, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            if (invalid) Text("Corrige o descarta las propuestas sin título o fecha válida.", color = MaterialTheme.colorScheme.error)
+            Text(if (workspace.saveMode == "both") "Se guardará un apunte y se relacionará con las tareas, sin duplicar el contenido." else if (workspace.saveMode == "tasks") "Solo se guardarán tareas. Las sesiones se organizan después en Plan." else "Se guardará el apunte sin crear tareas ni sesiones.")
+            AppButton(when (workspace.saveMode) { "note" -> "Confirmar y guardar apunte"; "both" -> "Confirmar y guardar apunte y tareas"; else -> "Confirmar y guardar tareas" },
+                if (workspace.saveMode == "note") onSaveNote else onSaveDrafts,
+                enabled = !isWorking && !invalid && (workspace.saveMode == "tasks" || workspace.documentTitle.isNotBlank()) && (workspace.saveMode == "note" || hasTasks))
+            if (workspace.savedNoteId.isNotBlank()) TextButton(onOpenNotes) { Text("Ver apunte en Materiales") }
+            if (state.tasks.any { it.importBatchId == workspace.batchId }) TextButton(onOpenTasks) { Text("Ver tareas guardadas") }
         }
     }
-
-    if (confirmDiscardAll) {
-        AlertDialog(
-            onDismissRequest = { confirmDiscardAll = false },
-            title = { Text("Descartar todas las propuestas") },
-            text = { Text("Se quitarán las actividades sugeridas, pero conservarás el texto importado y los apuntes que ya guardaste.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onWorkspaceChange(workspace.copy(
-                        drafts = emptyList(),
-                        feedback = "Propuestas descartadas. El texto del apunte se conserva."
-                    ))
-                    confirmDiscardAll = false
-                }) { Text("Descartar propuestas") }
-            },
-            dismissButton = { TextButton(onClick = { confirmDiscardAll = false }) { Text("Cancelar") } }
-        )
-    }
-    if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("¿Limpiar importación?") },
-            text = { Text("Eliminarás el texto y las propuestas de esta importación en curso. Las tareas y los apuntes ya guardados no se borrarán.") },
-            confirmButton = {
-                TextButton(onClick = { onClear(); confirmClear = false }) { Text("Limpiar") }
-            },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancelar") } }
-        )
-    }
+    if (replaceAction.isNotBlank()) AlertDialog(onDismissRequest = { replaceAction = "" }, title = { Text("¿Elegir otro contenido?") },
+        text = { Text("Si el nuevo archivo se lee correctamente reemplazará el borrador actual. Los apuntes y las tareas ya guardados se conservan.") },
+        confirmButton = { TextButton({ val action = replaceAction; replaceAction = ""; launch(action) }) { Text("Elegir otro") } }, dismissButton = { TextButton({ replaceAction = "" }) { Text("Cancelar") } })
+    if (clearDialog || discardDialog) AlertDialog(onDismissRequest = { clearDialog = false; discardDialog = false }, title = { Text(if (clearDialog) "¿Limpiar borrador?" else "¿Descartar propuestas?") },
+        text = { Text("Los apuntes y las tareas ya guardados no se eliminarán.") }, confirmButton = { TextButton({ if (clearDialog) onClear() else onWorkspaceChange(workspace.copy(drafts = emptyList())); clearDialog = false; discardDialog = false }) { Text("Confirmar") } },
+        dismissButton = { TextButton({ clearDialog = false; discardDialog = false }) { Text("Cancelar") } })
 }
 
 @Composable
@@ -234,7 +113,7 @@ internal fun DraftEditor(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
             SectionTitle("Propuesta detectada")
-            SelloIA("Revisar")
+            SelloIA(texto = "Revisar")
         }
         OutlinedTextField(
             value = draft.title,

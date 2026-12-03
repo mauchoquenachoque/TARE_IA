@@ -18,7 +18,7 @@ data class Urgencia(val nivel: NivelUrgencia, val texto: String, val dias: Long?
  * Las completadas o sin fecha válida no tienen urgencia.
  */
 fun urgenciaDe(task: TaskItem, hoy: LocalDate = LocalDate.now()): Urgencia {
-    if (task.status == "Completada") return Urgencia(NivelUrgencia.Ninguna, "")
+    if (task.status in setOf("Completada", "Cancelada")) return Urgencia(NivelUrgencia.Ninguna, "")
     val fecha = runCatching { LocalDate.parse(task.dueDate) }.getOrNull() ?: return Urgencia(NivelUrgencia.Ninguna, "")
     val dias = ChronoUnit.DAYS.between(hoy, fecha)
     return when {

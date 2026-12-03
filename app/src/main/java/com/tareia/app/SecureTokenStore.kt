@@ -29,15 +29,17 @@ object SecureTokenStore {
         cipher.updateAAD("$preferenceFile:$key".toByteArray(Charsets.UTF_8))
         val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
         val packed = Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(encrypted, Base64.NO_WRAP)
-        context.getSharedPreferences(preferenceFile, Context.MODE_PRIVATE).edit().putString(key, packed).apply()
+        val prefs = AccountStorage.context(context).getSharedPreferences(preferenceFile, Context.MODE_PRIVATE)
+        check(prefs.edit().putString(key, packed).commit()) { "No se pudieron guardar los datos protegidos en $preferenceFile." }
     }
 
     @Synchronized
     fun read(context: Context): String = readProtected(context, PREF, KEY_CIPHER)
 
     @Synchronized
-    fun readProtected(context: Context, preferenceFile: String, key: String): String {
-        val packed = context.getSharedPreferences(preferenceFile, Context.MODE_PRIVATE).getString(key, null) ?: return ""
+    fun readProtectedResult(context: Context, preferenceFile: String, key: String): Result<String> {
+        val packed = AccountStorage.context(context).getSharedPreferences(preferenceFile, Context.MODE_PRIVATE).getString(key, null)
+            ?: return Result.success("")
         return runCatching {
             val parts = packed.split(":", limit = 2)
             require(parts.size == 2)
@@ -47,17 +49,21 @@ object SecureTokenStore {
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
             cipher.updateAAD("$preferenceFile:$key".toByteArray(Charsets.UTF_8))
             String(cipher.doFinal(encrypted), Charsets.UTF_8)
-        }.getOrDefault("")
+        }
     }
 
     @Synchronized
+    fun readProtected(context: Context, preferenceFile: String, key: String): String =
+        readProtectedResult(context, preferenceFile, key).getOrDefault("")
+
+    @Synchronized
     fun clear(context: Context) {
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().remove(KEY_CIPHER).apply()
+        clearProtected(context, PREF, KEY_CIPHER)
     }
 
     @Synchronized
     fun clearProtected(context: Context, preferenceFile: String, key: String) {
-        context.getSharedPreferences(preferenceFile, Context.MODE_PRIVATE).edit().remove(key).apply()
+        AccountStorage.context(context).getSharedPreferences(preferenceFile, Context.MODE_PRIVATE).edit().remove(key).commit()
     }
 
     private fun getOrCreateKey(): SecretKey {

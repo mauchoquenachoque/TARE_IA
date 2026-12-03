@@ -24,6 +24,9 @@ class GoogleAuthManager(private val activity: ComponentActivity) {
 
     suspend fun signIn(): FirebaseUser {
         val serverClientId = activity.getString(R.string.default_web_client_id)
+        check(serverClientId.isNotBlank() && serverClientId.endsWith(".apps.googleusercontent.com")) {
+            "La configuración de acceso Google de esta app no es válida."
+        }
         val googleOption = GetSignInWithGoogleOption.Builder(serverClientId).build()
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(googleOption)

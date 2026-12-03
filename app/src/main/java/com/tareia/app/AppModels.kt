@@ -14,7 +14,19 @@ data class TaskItem(
     val calendarEventId: Long? = null,
     val reminderEnabled: Boolean = true,
     val googleEventId: String = "",
-    val googleCalendarAccount: String = ""
+    val googleCalendarAccount: String = "",
+    val dueAtMillis: Long? = null,
+    val dueHasTime: Boolean = false,
+    val aulaFeedId: String = "",
+    val aulaRemoteDueAtMillis: Long? = null,
+    val aulaRemoteCancelled: Boolean = false,
+    val aulaChangeRevision: Long = 0,
+    val aulaCourseCategories: List<String> = emptyList(),
+    val aulaCourseAssignment: String = "",
+    val aulaCourseId: String = "",
+    val materialFolderId: String = "",
+    val sourceNoteId: String = "",
+    val importBatchId: String = ""
 )
 
 data class CourseItem(
@@ -48,7 +60,10 @@ data class AcademicNote(
     val content: String,
     val courseId: String = "",
     val folder: String = "Sin clasificar",
-    val source: String = "Nota"
+    val source: String = "Nota",
+    val folderId: String = "",
+    val linkedTaskIds: List<String> = emptyList(),
+    val importBatchId: String = ""
 )
 
 data class TrashEntry(
@@ -78,7 +93,9 @@ data class AppSnapshot(
     val notes: List<AcademicNote> = emptyList(),
     val folders: List<String> = listOf("Sin clasificar"),
     val trash: List<TrashEntry> = emptyList(),
-    val selectedCalendarId: Long? = null
+    val selectedCalendarId: Long? = null,
+    val aulaCourseMappings: List<AulaCourseMapping> = emptyList(),
+    val materialFolders: List<MaterialFolder> = emptyList()
 )
 
 data class TaskDraft(

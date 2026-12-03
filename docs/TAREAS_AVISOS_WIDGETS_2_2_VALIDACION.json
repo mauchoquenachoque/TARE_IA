@@ -1,0 +1,86 @@
+{
+  "version": "2.2",
+  "versionCode": 12,
+  "fecha": "2026-12-02",
+  "unitarias_debug": {
+    "tests": 133,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 133,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android": {
+    "interfaz": {
+      "pruebas": 49,
+      "resultado": "OK",
+      "evidencia": "ui.txt"
+    },
+    "widgets_y_persistencia": {
+      "pruebas": 13,
+      "resultado": "OK",
+      "evidencia": "widgets.txt"
+    },
+    "pin_guardado": {
+      "pruebas": 1,
+      "resultado": "OK",
+      "evidencia": "pin.txt"
+    }
+  },
+  "cambios": [
+    "Crear carpeta y Ver materiales dentro del menú de tres puntos",
+    "Título 16 sp y hasta tres líneas; controles verticales para ganar anchura",
+    "Avisos por perfil: día anterior a hora HH:mm y 30 minutos antes",
+    "Progreso 2×2, mínimo 120×110 dp, con libro expresivo original",
+    "Completar tareas con ✓ desde el widget con títulos visibles",
+    "Vista previa Android 15 generada con muestras ficticias, previewLayout y PNG de respaldo actualizados"
+  ],
+  "archivos_modificados_desde_2_1": [
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/tareia/app/AulaCalendarNotifications.kt",
+    "app/src/main/java/com/tareia/app/ReminderScheduler.kt",
+    "app/src/main/java/com/tareia/app/TareiaWidgets.kt",
+    "app/src/main/java/com/tareia/app/WidgetConfigureActivity.kt",
+    "app/src/main/java/com/tareia/app/ui/components/TaskCard.kt",
+    "app/src/main/java/com/tareia/app/ui/screens/AulaCalendarCard.kt",
+    "app/src/main/java/com/tareia/app/ui/screens/PermisosScreen.kt",
+    "app/src/main/java/com/tareia/app/ui/screens/TareasScreen.kt",
+    "app/src/main/res/layout/tareia_widget.xml",
+    "app/src/main/res/layout/widget_preview_capture.xml",
+    "app/src/main/res/layout/widget_preview_next.xml",
+    "app/src/main/res/layout/widget_preview_pending.xml",
+    "app/src/main/res/layout/widget_preview_progress.xml",
+    "app/src/main/res/xml/widget_capture.xml",
+    "app/src/main/res/xml/widget_next.xml",
+    "app/src/main/res/xml/widget_pending.xml",
+    "app/src/main/res/xml/widget_progress.xml"
+  ],
+  "archivos_main_nuevos": [
+    "app/src/main/java/com/tareia/app/ProgressWidget.kt",
+    "app/src/main/java/com/tareia/app/ReminderOptions.kt",
+    "app/src/main/java/com/tareia/app/WidgetCompletion.kt",
+    "app/src/main/java/com/tareia/app/ui/components/ReminderControls.kt",
+    "app/src/main/res/drawable/widget_mascot_preview.xml",
+    "app/src/main/res/drawable-nodpi/widget_picker_capture.png",
+    "app/src/main/res/drawable-nodpi/widget_picker_next.png",
+    "app/src/main/res/drawable-nodpi/widget_picker_pending.png",
+    "app/src/main/res/drawable-nodpi/widget_picker_progress.png",
+    "app/src/main/res/layout/widget_progress_compact.xml"
+  ],
+  "conservacion": {
+    "archivos_main_identicos": 94,
+    "datos_autenticacion_IA_motor_aula_planificador": "Sin cambios en los archivos comprobados"
+  },
+  "limites": [
+    "Los avisos usan alarmas inexactas: Android, ahorro de batería y permisos pueden retrasarlos. No se esperaron 24 horas reales; se probaron reglas de fecha, preferencias y estados.",
+    "Las tareas sin hora vencen a las 23:59 para calcular estos avisos.",
+    "La opción de completar requiere títulos visibles y el perfil vinculado abierto; es idempotente y rechaza revisiones obsoletas.",
+    "El launcher puede conservar el tamaño de widgets ya colocados y su caché de vistas previas; redimensionar o volver a añadir sin borrar datos.",
+    "Pruebas con datos ficticios y preferencias aisladas; no se completaron tareas reales del usuario.",
+    "No se recertificaron las integraciones remotas de IA, Google Calendar o Moodle."
+  ]
+}

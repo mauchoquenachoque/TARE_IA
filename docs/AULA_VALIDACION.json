@@ -1,0 +1,40 @@
+{
+  "fecha": "2026-12-01",
+  "requerimiento": "RF-27 — Suscripción al calendario del Aula Virtual",
+  "unitarias_debug": {
+    "total": 58,
+    "fallidas": 0
+  },
+  "compilacion_debug": "correcta",
+  "lint_debug": "correcto",
+  "debug_instalado_redmi_sin_borrar_datos": true,
+  "dispositivo": {
+    "suite_aula": {
+      "aprobadas": 8,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "aula_live_device_tests.txt"
+    },
+    "interfaz_automatizada": "4 casos preparados, ejecución bloqueada e interrumpida; no se consideran aprobados. El Redmi también rechaza inyección de toques USB (INJECT_EVENTS)",
+    "interfaz_manual": "Usuario confirmó: Se conectó y cargó actividades. Se activaron los avisos, comprobados por la prueba de publicación real",
+    "publicacion_real_notificaciones": "aprobada: aviso de vencimiento y cambio de fecha ficticios; deduplicación de la misma revisión y aviso para una revisión nueva. Avisos de prueba retirados al terminar",
+    "consulta_real_aula": "aprobada: dos consultas HTTPS reales consecutivas; actividades conservadas sin IDs duplicados; última consulta persistida",
+    "programacion_periodica": "aprobada: una sola tarea periódica activa en WorkManager. No equivale a observar una consulta automática cada 15 minutos durante un periodo prolongado"
+  },
+  "sesion_google_tras_actualizar": "aprobada en el Redmi; sesión restaurada y token renovado sin seleccionar cuenta de nuevo",
+  "release": "compilación y Lint correctos; firma de producción existente verificada",
+  "cambios_de_fecha": "comprobados con eventos sintéticos; no se modificaron fechas del servidor Moodle",
+  "periodicidad": "WorkManager, 15 minutos, con red; Android puede diferir su ejecución",
+  "push_moodle": false,
+  "estado_de_entrega_moodle": "no inferido; completada se marca localmente",
+  "url_privada_en_entrega": false,
+  "claves_firma_privadas_en_entrega": false,
+  "unitarias_release": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "release_instalado_redmi": false,
+  "motivo": "Se conserva instalación debug con sus datos; su firma es distinta de release"
+}

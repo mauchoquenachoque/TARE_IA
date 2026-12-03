@@ -1,0 +1,72 @@
+{
+  "fecha": "2026-12-02",
+  "version": "1.4",
+  "versionCode": 5,
+  "alcance": [
+    "Tareas: manual, audio e importación compartida",
+    "Materiales: espacios por curso, carpetas opcionales y apuntes relacionados",
+    "Plan: sesiones de tareas existentes",
+    "Aula Virtual UPT: calendario y cursos; Google Calendar separado"
+  ],
+  "unitarias_debug": {
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "compilacion_y_lint_debug_release": "correctos",
+  "android": {
+    "datos_cuentas_materiales_pin_y_calendario_real": {
+      "pruebas": 28,
+      "resultado": "OK",
+      "evidencia": "data_final.txt"
+    },
+    "navegacion_materiales_e_importacion": {
+      "pruebas": 8,
+      "resultado": "OK",
+      "evidencia": "materials_ui.txt"
+    },
+    "regresion_cursos_audio_plan_y_descarte": {
+      "pruebas": 13,
+      "resultado": "OK",
+      "evidencia": "flows_ui.txt"
+    }
+  },
+  "pruebas_android_distintas": 49,
+  "datos_usuario": "Actualización con install -r. Sin desinstalación ni borrado. Las pruebas de pantalla y cuentas usan datos ficticios; la prueba de PIN real es de solo lectura y la suscripción ya autorizada se consulta para verificar su actualización sin duplicados.",
+  "persistencia": "Se conservaron los campos anteriores. Carpetas y vínculos nuevos se guardan dentro del snapshot cifrado de cada perfil. El borrador conserva modo, destino e identificador de lote.",
+  "importacion": "Solo apunte, solo tareas o ambos. Confirmación conjunta, vínculos sin duplicar el apunte, reintentos sin duplicados. El archivo no se vuelve a leer al cambiar de opción.",
+  "estado_integraciones": {
+    "aula_virtual_upt": "Consulta y sincronización reales comprobadas; pantalla centrada en calendario, códigos de curso y portal.",
+    "moodle_token": "Cliente conservado y credenciales no borradas. Formulario retirado de Aula Virtual UPT. Sin validación completa contra el aula del usuario.",
+    "google_calendar": "OAuth y REST implementados; pantalla separada. La creación, modificación y eliminación remota de eventos no se certificaron en esta entrega."
+  },
+  "entorno_pruebas_ui": "MIUI exige lanzar explícitamente la Activity de pruebas tras rechazar el arranque en segundo plano. El monitor final espera el rechazo y utiliza NEW_TASK + SINGLE_TOP para no destruir una instancia ya creada. La captura usa únicamente el contenido Compose, sin notificaciones ni barra de estado. Las ventanas sintéticas mantienen la pantalla encendida; no se alteraron ajustes permanentes del dispositivo.",
+  "capturas": [
+    "reorg_ui_aulaScreenDoesNotExposeUnverifiedMoodleTokenOrGoogleRestForms.png",
+    "reorg_ui_courseSpacesExistWithoutManuallyCreatingFolders.png",
+    "reorg_ui_noteOnlyCanSaveWhenTaskSuggestionsAreInvalid.png",
+    "reorg_ui_planOnlyOffersExistingTasksAndStudySessions.png",
+    "reorg_ui_previousFoldersStillContainTheirNotes.png",
+    "reorg_ui_sharedImportSwitchesDestinationWithoutLosingTextAndSavesBothTogether.png",
+    "reorg_ui_taskFolderIsOptionalAndCreatedOnlyAfterChoosingAction.png"
+  ],
+  "limites": [
+    "Materiales conserva apuntes de texto; no implementa almacenamiento permanente del archivo binario original.",
+    "No agrega sincronización de materiales entre dispositivos ni un gestor completo de proyectos.",
+    "El flujo de voz se probó con transcripción escrita; la calidad del micrófono y del servicio de reconocimiento necesita una prueba física aparte.",
+    "La extracción OCR y los proveedores de archivos existentes se reutilizan; las nuevas pruebas de interfaz parten de contenido ya reconocido."
+  ],
+  "apk_debug_instalado": true,
+  "apk_release_instalado": false,
+  "firma_release": "misma clave de producción existente",
+  "claves_privadas_incluidas": false,
+  "enlace_privado_aula_incluido": false,
+  "publicado_github": false
+}

@@ -62,7 +62,7 @@ internal fun animacionesReducidas(): Boolean {
  * línea por línea y encima queda una raya fina de tinta. Es el momento de recompensa.
  */
 @Composable
-internal fun TextoTachable(texto: String, tachado: Boolean, style: TextStyle, modifier: Modifier = Modifier) {
+internal fun TextoTachable(texto: String, tachado: Boolean, style: TextStyle, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
     val reducidas = animacionesReducidas()
     val progreso by animateFloatAsState(
         targetValue = if (tachado) 1f else 0f,
@@ -73,7 +73,7 @@ internal fun TextoTachable(texto: String, tachado: Boolean, style: TextStyle, mo
     val marcador = TareiaTheme.colores.resaltador.copy(alpha = 0.55f)
     val tinta = MaterialTheme.colorScheme.onSurfaceVariant
     Text(
-        texto, style = style,
+        texto, style = style, maxLines=maxLines, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         color = if (tachado) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         onTextLayout = { layout = it },
         modifier = modifier.drawWithContent {
@@ -107,7 +107,7 @@ private inline fun DrawScope.recorrerLineas(l: TextLayoutResult, progreso: Float
  * humana. Usa el color `sello`, reservado exclusivamente para esto.
  */
 @Composable
-internal fun SelloIA(texto: String = "Por validar", modifier: Modifier = Modifier) {
+internal fun SelloIA(modifier: Modifier = Modifier, texto: String = "Por validar") {
     val sello = TareiaTheme.colores.estados.sello
     Surface(
         modifier = modifier.clearAndSetSemantics { contentDescription = "Sugerido automáticamente: $texto" },

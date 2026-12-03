@@ -12,7 +12,11 @@ data class ImportWorkspace(
     val drafts: List<TaskDraft> = emptyList(),
     val proposalOrigin: String = "Local",
     val feedback: String = "",
-    val savedNoteId: String = ""
+    val savedNoteId: String = "",
+    val batchId: String = java.util.UUID.randomUUID().toString(),
+    val saveMode: String = "tasks",
+    val noteCourseId: String = "",
+    val noteFolderId: String = ""
 )
 
 /** Los apuntes OCR y las correcciones permanecen al navegar y al reiniciar la aplicación.
@@ -48,7 +52,9 @@ object ImportWorkspaceStore {
             }.take(30),
             proposalOrigin = root.optString("proposalOrigin", "Local"),
             feedback = root.optString("feedback"),
-            savedNoteId = root.optString("savedNoteId")
+            savedNoteId = root.optString("savedNoteId"),
+            batchId = root.optString("batchId").ifBlank { java.util.UUID.randomUUID().toString() },
+            saveMode = root.optString("saveMode", "tasks"), noteCourseId = root.optString("noteCourseId"), noteFolderId = root.optString("noteFolderId")
         )
     }.getOrDefault(ImportWorkspace())
 
@@ -61,6 +67,7 @@ object ImportWorkspaceStore {
             put("proposalOrigin", workspace.proposalOrigin)
             put("feedback", workspace.feedback)
             put("savedNoteId", workspace.savedNoteId)
+            put("batchId", workspace.batchId); put("saveMode", workspace.saveMode); put("noteCourseId", workspace.noteCourseId); put("noteFolderId", workspace.noteFolderId)
             put("drafts", JSONArray().apply {
                 workspace.drafts.take(30).forEach { draft ->
                     put(JSONObject().apply {

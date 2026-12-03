@@ -1,0 +1,54 @@
+{
+  "fecha": "2026-12-02",
+  "version": "1.5",
+  "versionCode": 6,
+  "cambios": [
+    "Menú Más: Cursos, Aula Virtual UPT, Sin clasificar, Reporte, Papelera y Ajustes",
+    "Perfil y Permisos agrupados en Ajustes",
+    "Google Calendar se configura solo en Permisos",
+    "Formulario técnico de IA retirado del menú; análisis activo intacto",
+    "Disponibilidad de estudio se abre desde Plan y conserva sus bloques"
+  ],
+  "unitarias_debug": {
+    "tests": 115,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 115,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "compilacion_y_lint_debug_release": "correctos",
+  "android": {
+    "menus_y_regresion_de_plan": {
+      "pruebas": 15,
+      "resultado": "OK",
+      "evidencia": "ui_checks.txt"
+    },
+    "configuracion_pin_real_persistida": {
+      "pruebas": 1,
+      "resultado": "OK",
+      "evidencia": "pin_persistence.txt"
+    }
+  },
+  "incidencias_de_prueba": [
+    "Primer intento interrumpido por ADB al abrir la Activity de prueba.",
+    "Segundo intento: 14 de 15 correctas; la comprobación del callback de texto de audio falló y pasó al repetirse aisladamente. Registros conservados: ui_attempt_usb.txt, ui_attempt_audio.txt y audio_retry.txt. El resultado final corresponde a una ejecución completa posterior."
+  ],
+  "conservacion_ia": "10 archivos y el bloque de análisis Gemini idénticos a las fuentes de la entrega 1.4; evidencia IA_sin_cambios.json",
+  "datos": "Actualización mediante install -r, sin desinstalar. Modelos, almacenamiento, importación, planificador y suscripciones no se modificaron.",
+  "siguiente_mejora_elegida": "Vista semanal combinada con eventos Google ocupados y bloques disponibles. Está documentada; todavía no implementada en esta versión.",
+  "limites": [
+    "Esta entrega no certifica de nuevo la disponibilidad del servicio remoto Gemini.",
+    "La vista completa de eventos Google y su cruce con disponibilidad requieren implementación y pruebas propias.",
+    "La autorización de Google Calendar permanece en Permisos, con su comportamiento anterior. No se crearon ni modificaron eventos externos al probar los menús."
+  ],
+  "apk_debug_instalado": true,
+  "apk_release_instalado": false,
+  "firma_release": "misma clave de producción existente",
+  "claves_privadas_incluidas": false,
+  "publicado_github": false
+}

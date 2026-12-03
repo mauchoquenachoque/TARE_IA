@@ -9,6 +9,11 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+internal class GoogleCalendarConsentRequired : IllegalStateException("Google Calendar necesita tu autorización.")
 
 /** Autorización OAuth de Google Calendar, separada de Firebase Authentication.
  * Los access tokens solo se entregan al llamador en memoria; nunca se guardan.
@@ -23,6 +28,27 @@ internal class GoogleCalendarAccess(activity: ComponentActivity) {
         launch: (PendingIntent) -> Unit,
         onComplete: (Result<String>) -> Unit
     ) {
+        authorize(email, launch, onComplete)
+    }
+
+    /** Recupera permisos ya concedidos sin abrir selectores ni pedir consentimiento al arrancar. */
+    fun restore(email: String, onComplete: (Result<String>) -> Unit) {
+        authorize(email, null, onComplete)
+    }
+
+    suspend fun restoreToken(email: String): String = suspendCancellableCoroutine { continuation ->
+        restore(email) { result ->
+            if (continuation.isActive) {
+                result.fold(continuation::resume, continuation::resumeWithException)
+            }
+        }
+    }
+
+    private fun authorize(
+        email: String,
+        launch: ((PendingIntent) -> Unit)?,
+        onComplete: (Result<String>) -> Unit
+    ) {
         if (pendingCallback != null) {
             onComplete(Result.failure(IllegalStateException("Ya hay una autorización en curso.")))
             return
@@ -34,6 +60,10 @@ internal class GoogleCalendarAccess(activity: ComponentActivity) {
         client.authorize(request)
             .addOnSuccessListener { response ->
                 if (response.hasResolution()) {
+                    if (launch == null) {
+                        onComplete(Result.failure(GoogleCalendarConsentRequired()))
+                        return@addOnSuccessListener
+                    }
                     val intent = response.pendingIntent
                     if (intent == null) {
                         onComplete(Result.failure(IllegalStateException("Google no devolvió la pantalla de consentimiento.")))

@@ -1,43 +1,33 @@
 package com.tareia.app.ui.screens
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import com.tareia.app.ui.components.PageHeading
+import androidx.compose.ui.unit.dp
 import com.tareia.app.ui.navigation.Destino
+import com.tareia.app.ui.components.*
 
-// Menú de herramientas secundarias.
-
-/**
- * Antes cada fila tenía un botón «Abrir» y tocar el nombre no hacía nada.
- * Ahora toda la fila es el objetivo táctil, con ícono y rol de botón.
- */
 @Composable
 internal fun MoreScreen(onOpen: (Destino) -> Unit) {
-    PageHeading("Más herramientas", "Configura y administra tu espacio académico")
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column {
-            Destino.herramientas.forEachIndexed { index, destino ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                ListItem(
-                    headlineContent = { Text(destino.etiqueta, style = MaterialTheme.typography.titleSmall) },
-                    leadingContent = { Icon(destino.icono, contentDescription = null) },
-                    trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                    modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Abrir ${destino.etiqueta}") { onOpen(destino) },
-                )
+    PageHeading("Más herramientas")
+    val groups=listOf("Organización" to listOf(Destino.Cursos,Destino.Horario,Destino.Integraciones),
+        "Archivo" to listOf(Destino.SinClasificar,Destino.Reporte,Destino.Papelera),"Cuenta" to listOf(Destino.Ajustes))
+    groups.forEach { (label,destinations) ->
+        SectionTitle(label)
+        Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLowest),shape=MaterialTheme.shapes.large) {
+            destinations.forEachIndexed { index,destination ->
+                if(index>0) HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=.35f))
+                Surface(onClick={onOpen(destination)},color=MaterialTheme.colorScheme.surfaceContainerLowest) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Surface(color=MaterialTheme.colorScheme.primaryContainer,shape=MaterialTheme.shapes.medium) { Icon(destination.icono,null,Modifier.padding(12.dp).size(24.dp),tint=MaterialTheme.colorScheme.onPrimaryContainer) }
+                        Column(Modifier.weight(1f)) { Text(destination.etiqueta,style=MaterialTheme.typography.titleSmall) }
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight,null)
+                    }
+                }
             }
         }
     }

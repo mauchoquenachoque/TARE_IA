@@ -7,6 +7,24 @@ plugins {
 
 }
 
+// La firma de distribucion es independiente del certificado debug de cada PC.
+// Las credenciales vienen de un archivo local ignorado o del entorno del CI.
+def releaseKeys = new Properties()
+def releaseKeysFile = rootProject.file('keystore.properties')
+if (releaseKeysFile.exists()) {
+    releaseKeysFile.withInputStream { releaseKeys.load(it) }
+}
+def signingValue = { String property, String environment ->
+    providers.environmentVariable(environment).orNull ?: releaseKeys.getProperty(property)
+}
+def releaseStorePath = signingValue('storeFile', 'TAREIA_STORE_FILE')
+def releaseStorePassword = signingValue('storePassword', 'TAREIA_STORE_PASSWORD')
+def releaseKeyAlias = signingValue('keyAlias', 'TAREIA_KEY_ALIAS')
+def releaseKeyPassword = signingValue('keyPassword', 'TAREIA_KEY_PASSWORD')
+def releaseStoreType = signingValue('storeType', 'TAREIA_STORE_TYPE') ?: 'JKS'
+def releaseSigningComplete = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+    .every { it != null && !it.isBlank() }
+
 android {
     namespace 'com.tareia.app'
     compileSdk 35
@@ -17,12 +35,28 @@ android {
         applicationId 'com.tareia.app'
         minSdk 28
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 12
+        versionName '2.2'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        if (releaseSigningComplete) {
+            release {
+                storeFile rootProject.file(releaseStorePath)
+                storeType releaseStoreType
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseSigningComplete) signingConfig signingConfigs.release
+        }
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -32,10 +66,30 @@ android {
     kotlinOptions { jvmTarget = '17' }
 }
 
+def verifyReleaseSigning = tasks.register('verifyReleaseSigning') {
+    group = 'verification'
+    description = 'Impide distribuir un release sin la clave de firma configurada.'
+    doLast {
+        if (!releaseSigningComplete) {
+            throw new GradleException('Falta la firma release. Configura keystore.properties segun keystore.properties.example o las variables TAREIA_STORE_FILE, TAREIA_STORE_PASSWORD, TAREIA_KEY_ALIAS y TAREIA_KEY_PASSWORD. No uses la clave debug para distribuir.')
+        }
+        if (!rootProject.file(releaseStorePath).isFile()) {
+            throw new GradleException('No se encontro el archivo de firma release configurado. Reutiliza tu keystore de produccion.')
+        }
+    }
+}
+tasks.configureEach {
+    if (name in ['packageRelease', 'bundleRelease', 'signReleaseBundle', 'validateSigningRelease']) {
+        dependsOn verifyReleaseSigning
+    }
+}
+
 
 dependencies {
     implementation 'androidx.core:core-ktx:1.15.0'
     implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.3'
 
     // Reconocimiento OCR
     implementation 'com.google.mlkit:text-recognition:16.0.1'
@@ -56,6 +110,8 @@ dependencies {
     // OAuth2 para Google Calendar REST (distinto de Google Sign-In)
     implementation 'com.google.android.gms:play-services-auth:22.0.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // Suscripcion ICS del aula: consultas persistentes con restricciones de red (SDK 35).
+    implementation 'androidx.work:work-runtime-ktx:2.10.5'
 
 // Firebase
     implementation platform('com.google.firebase:firebase-bom:35.1.0')

@@ -1,0 +1,49 @@
+{
+  "fecha": "2026-12-01",
+  "alcance": [
+    "RF-01",
+    "RF-02",
+    "RF-08"
+  ],
+  "proyecto_anterior_del_repositorio": "tareia-514506",
+  "proyecto_autorizado_por_usuario": "tare-ia",
+  "paquete": "com.tareia.app",
+  "firebase_google_habilitado": true,
+  "sha1_apk_debug_registrado_en_firebase_y_oauth": true,
+  "sha256_apk_debug_registrado_en_firebase": true,
+  "huellas_anteriores_conservadas": true,
+  "configuracion_json_descargada_y_validada": true,
+  "oauth_audiencia": "externos",
+  "oauth_publicacion": "en_produccion",
+  "oauth_verificacion": "la_consola_indica_verificacion_pendiente",
+  "compilacion_debug": "correcta",
+  "lint_debug": "correcto",
+  "unitarias": {
+    "total": 32,
+    "fallidas": 0
+  },
+  "instrumentadas_redmi": {
+    "total": 4,
+    "fallidas": 0,
+    "incluye_configuracion_proyecto_en_runtime": true,
+    "incluye_renovacion_real_sesion_tras_cerrar_proceso": true
+  },
+  "apk_instalado_en_redmi_sin_borrar_datos": true,
+  "acceso_google_manual": "usuario_confirma_entro_y_ve_actividades",
+  "persistencia_google_tras_reinicio": "comprobada_con_renovacion_real_en_Firebase",
+  "calendar_real": "pendiente",
+  "ia_en_nuevo_proyecto": "Gemini_Developer_API_habilitada_en_consola_sin_prueba_remota_actual",
+  "firma_release": "PKCS12_RSA3072_configurada_y_utilizada_en_APK_release",
+  "credenciales_privadas_en_entrega": false,
+  "huellas_release_registradas_en_firebase": true,
+  "compilacion_release": "correcta",
+  "lint_release": "correcto",
+  "unitarias_release": {
+    "total": 32,
+    "fallidas": 0
+  },
+  "release_instalado_en_dispositivo": false,
+  "motivo_release_no_instalado": "Se conserva la instalacion debug y sus datos; la nueva firma no permite actualizarla directamente.",
+  "sha1_release": "76:F8:FF:AF:54:3A:7E:39:04:56:54:19:D5:25:54:C8:53:5C:D7:F5",
+  "sha256_release": "BD:19:1C:A7:2A:AF:70:E0:B0:07:7E:CF:B9:B2:01:F2:92:F1:2A:B3:A7:1A:C5:09:27:6F:10:DD:3B:1F:C6:37"
+}

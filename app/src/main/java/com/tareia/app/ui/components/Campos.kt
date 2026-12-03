@@ -59,7 +59,7 @@ fun fechaCorta(iso: String): String? = runCatching { LocalDate.parse(iso).format
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CampoFecha(valor: String, onCambio: (String) -> Unit, etiqueta: String = "Fecha límite", modifier: Modifier = Modifier) {
+internal fun CampoFecha(valor: String, onCambio: (String) -> Unit, modifier: Modifier = Modifier, etiqueta: String = "Fecha límite") {
     var abierto by remember { mutableStateOf(false) }
     val legible = fechaLegible(valor)
     Box(modifier.fillMaxWidth()) {

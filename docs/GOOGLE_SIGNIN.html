@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Configurar acceso Google de TARE·IA</title>
+<style>body{font:16px system-ui;line-height:1.55;max-width:960px;margin:40px auto;padding:20px;color:#192b3b}pre{background:#edf1f5;padding:16px;overflow:auto}td,th{border:1px solid #ccd5de;padding:10px;text-align:left}table{border-collapse:collapse}code{overflow-wrap:anywhere}</style>
+<h1>Acceso Google y firma estable</h1>
+<p>Alcance: RF-01 (autenticación), RF-02 (autorización Calendar) y RF-08 (sincronización). No se registra cada teléfono. Se registra el paquete Android y los certificados que firman las versiones distribuidas.</p>
+<h2>Configuración de Firebase</h2><ol>
+<li>En el proyecto correcto de Firebase, verificar la aplicación Android <code>com.tareia.app</code>.</li>
+<li>Registrar SHA-1 y SHA-256 del APK de desarrollo y de la firma de distribución. Si se usa Google Play, registrar también el certificado de Play App Signing que firma los APK entregados al usuario.</li>
+<li>En Authentication, comprobar que el proveedor Google esté habilitado.</li>
+<li>En Google Cloud, comprobar que el cliente OAuth Android corresponde al paquete y SHA-1, y que el cliente web pertenece al mismo proyecto. El código solicita el ID web generado por google-services; no debe reemplazarse por un ID Android.</li>
+<li>Descargar el archivo actualizado <code>google-services.json</code> y colocarlo en <code>app/</code>. No se requiere ni se debe incluir un secreto de cliente web en la app.</li>
+</ol>
+<p>La ausencia de un cliente Android en un JSON antiguo es un indicio, no una prueba del estado de la configuración remota. El error de cancelación tampoco demuestra una cancelación voluntaria del usuario.</p>
+<h2>Consultar la firma real</h2>
+<pre>./gradlew.bat :app:signingReport
+./tools/Get-GoogleIdentity.ps1 -AndroidSdkRoot "C:/ruta/al/Android/Sdk"</pre>
+<p>El script verifica el APK y muestra únicamente identificadores públicos, huellas y presencia de clientes OAuth. Para un APK release, pasar su ruta con <code>-ApkPath</code>. Esta comprobación no inicia sesión ni modifica Firebase.</p>
+<h2>Firma de distribución</h2>
+<p>Primero localizar y reutilizar la clave de producción existente. Si nunca se distribuyó una versión release firmada y no existe clave, el propietario debe crearla y custodiarla, por ejemplo desde Android Studio → Generate Signed App Bundle or APK → Create new. Guardar una copia segura de la clave y sus contraseñas. No generar otra por cada PC o instalación.</p>
+<p>Copiar <code>keystore.properties.example</code> a <code>keystore.properties</code>, completar localmente ruta, alias y contraseñas y compilar:</p>
+<pre>./gradlew.bat :app:verifyReleaseSigning :app:assembleRelease</pre>
+<p>También se admiten las variables de entorno <code>TAREIA_STORE_FILE</code>, <code>TAREIA_STORE_PASSWORD</code>, <code>TAREIA_KEY_ALIAS</code>, <code>TAREIA_KEY_PASSWORD</code> y, opcionalmente, <code>TAREIA_STORE_TYPE</code>. Estas tienen prioridad sobre el archivo local. El empaquetado release falla si falta la configuración; nunca se usa automáticamente la clave debug como sustituto.</p>
+<p>Si el propietario autoriza expresamente una clave nueva, <code>tools/New-ReleaseSigning.ps1 -PrivateDirectory RUTA_PRIVADA_FUERA_DEL_REPOSITORIO</code> crea una clave PKCS12 RSA de 3072 bits y una contraseña aleatoria, configura el archivo local y restringe los permisos de los archivos privados. Requiere JAVA_HOME. El script se niega a sobrescribir una clave o configuración existente. Guardar tanto el keystore como el archivo de recuperación de forma privada: perderlos puede impedir actualizar las instalaciones firmadas con esa clave.</p>
+<p>Las claves y el archivo de contraseñas se excluyen de Git. No incluirlos en ZIP de entrega ni en logs. Un release con firma distinta al debug instalado no puede actualizarlo directamente. No desinstalar ni borrar los datos del usuario para resolver esa diferencia sin antes planificar su conservación.</p>
+<h2>Sesión y Google Calendar</h2>
+<p>Firebase conserva la sesión. La app observa sus cambios y restaura el acceso solo cuando el correo de Google coincide con el perfil local. Esta restricción evita abrir los datos de otro usuario. Cerrar sesión mediante «Salir» sigue cerrando Firebase y limpiando el estado del proveedor de credenciales.</p>
+<p>Al recuperar la cuenta, la app intenta obtener silenciosamente un token Calendar para permisos ya concedidos y comprueba la conexión. No abre consentimientos ni crea eventos al iniciar. Si hace falta consentimiento, el usuario lo concede desde «Conectar Google Calendar». Los tokens no se guardan en preferencias.</p>
+<p>Los permisos pueden revocarse; la red puede faltar. Mantener una configuración estable no equivale a un acceso irrevocable. Si Calendar se publica para usuarios externos, revisar también el estado de publicación y los requisitos de verificación de consentimiento en Google Cloud.</p>
+<h2>Verificación de aceptación</h2><ol>
+<li>Instalar un APK firmado cuyo certificado esté registrado; seleccionar una cuenta y completar el acceso.</li>
+<li>Cerrar y volver a abrir la app sin pulsar «Salir»: debe conservar el perfil y recuperar los permisos ya concedidos sin selector obligatorio.</li>
+<li>Confirmar que una cuenta diferente no puede abrir los datos del perfil local.</li>
+<li>Cancelar realmente el selector: mostrar una interrupción neutral, sin reintentos automáticos.</li>
+<li>Probar sin red y con permiso Calendar ausente/revocado: conservar los datos y permitir reconectar explícitamente.</li>
+<li>Comprobar la firma del APK release y repetir el acceso en otro teléfono compatible con Google Play Services, sin registrar ese teléfono en Firebase.</li>
+</ol>
+<p>Pruebas locales de mensajes y separación de cuentas: <code>GoogleSignInSupportTest</code>. La compilación y estas pruebas no certifican por sí solas el acceso remoto; registrar por separado el resultado de la autorización real y de la persistencia tras reiniciar.</p>
+<p>La prueba real de sesión se omite por defecto para no exigir una cuenta Google en el CI. Después del inicio manual, se ejecuta expresamente con el argumento <code>googleLive=true</code>, sin borrar datos ni cambiar cuentas:</p>
+<pre>adb -s SERIAL shell am force-stop com.tareia.app
+adb -s SERIAL shell am instrument -w -r -e googleLive true -e class com.tareia.app.GoogleSignInDeviceTest#verifyRestoredGoogleSessionAfterManualSignIn com.tareia.app.test/androidx.test.runner.AndroidJUnitRunner</pre>
+<p>El 1 de diciembre de 2026 el usuario autorizó conectar esta copia al proyecto <code>tare-ia</code>, diferente de <code>tareia-514506</code> que traía el repositorio. Se conservaron las huellas existentes y se registraron las de este APK debug. El JSON descargado contiene el cliente web y el cliente Android correspondiente. El usuario confirmó el acceso Google y una prueba en el Redmi comprobó la recuperación y renovación de la sesión después de cerrar el proceso. Consultar <code>GOOGLE_VALIDACION.json</code> para los resultados y límites actuales.</p>
+<p>Se verificó en la consola que el proveedor Google está habilitado y que OAuth admite usuarios externos en producción. La consola muestra pendiente la verificación OAuth y un límite de 100 usuarios para permisos sensibles o restringidos no aprobados. Esto debe resolverse antes de ampliar ampliamente el uso de Calendar. No se cambió la publicación ni se aceptaron condiciones de facturación.</p>
+<h2>Referencias oficiales</h2><ul>
+<li><a href="https://firebase.google.com/docs/auth/android/google-signin">Autenticación Google en Firebase Android</a></li>
+<li><a href="https://developer.android.com/studio/publish/app-signing">Firma de aplicaciones Android</a></li>
+<li><a href="https://developer.android.com/identity/sign-in/credential-manager-troubleshooting-guide">Diagnóstico de Credential Manager</a></li>
+<li><a href="https://developer.android.com/identity/authorization">Autorización y recuperación del acceso Google</a></li>
+</ul></html>

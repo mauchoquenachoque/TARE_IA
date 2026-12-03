@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,12 +15,16 @@ import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
+    internal var incomingWidget by mutableStateOf<WidgetRequest?>(null)
+        private set
+
     var incomingShare by mutableStateOf<IncomingShare?>(null)
         private set
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         // Inicializar Firebase
@@ -29,14 +34,21 @@ class MainActivity : ComponentActivity() {
         AppCheckInitializer.initialize()
 
         incomingShare = shareFrom(intent)
+        incomingWidget = if (savedInstanceState?.getBoolean("widget_consumed") == true) null else WidgetIntents.parse(intent)
 
-        setContent { TareIAApp(this@MainActivity, incomingShare) { incomingShare = null } }
+        setContent { TareIAApp(this@MainActivity, incomingShare, { incomingShare = null }, incomingWidget, { incomingWidget = null }) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("widget_consumed", incomingWidget == null)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingShare = shareFrom(intent)
+        incomingWidget = WidgetIntents.parse(intent)
     }
 
     private fun shareFrom(intent: Intent?): IncomingShare? {
@@ -47,3 +59,4 @@ class MainActivity : ComponentActivity() {
         return if (text.isNullOrBlank() && uri == null) null else IncomingShare(text, uri)
     }
 }
+

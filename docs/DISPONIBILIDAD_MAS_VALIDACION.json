@@ -1,0 +1,21 @@
+{
+  "version": "1.5.1",
+  "fecha": "2026-12-02",
+  "cambio": "Disponibilidad de estudio en Más herramientas; acceso eliminado de Plan; Atrás vuelve a Más.",
+  "unitarias_debug": {
+    "tests": 115,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pantallas_redmi": {
+    "tests": 5,
+    "resultado": "OK"
+  },
+  "instalacion": "Actualización install -r sin borrar datos",
+  "alcance": "Solo navegación y ubicación. Bloques disponibles y lógica de planificación conservados. Vista semanal Google todavía pendiente.",
+  "evidencias": [
+    "build.log",
+    "ui_checks.txt"
+  ]
+}

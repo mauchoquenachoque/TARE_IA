@@ -1,0 +1,33 @@
+{
+  "version": "1.6.1",
+  "versionCode": 9,
+  "fecha": "2026-12-02",
+  "cambios": [
+    "Cuatro widgets: pendientes, registrar tarea, próxima sesión y progreso",
+    "Tamaño inicial 3 × 2 celdas, según launcher; reducción mínima 160 × 120 dp",
+    "Modo compacto con datos esenciales; más detalle al ampliar",
+    "Registro manual/audio/importación en una fila",
+    "Tocar el widget abre Tareas o Plan; menú ⋮ configura el perfil"
+  ],
+  "pruebas_debug": {
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android": {
+    "render_y_adaptacion": 9,
+    "navegacion": 7,
+    "resultado": "OK"
+  },
+  "formatos_probados": "Anchos 180 y 240 dp, altura 120 dp, fuentes 1.0 y 1.3; además tamaño ampliado y modo oscuro.",
+  "confirmacion_usuario": "El usuario confirmó que aparecen los cuatro widgets en el selector del Redmi antes del ajuste compacto.",
+  "instalacion": "APK debug actualizado por install -r en Redmi, sin borrar datos ni eliminar los widgets del usuario.",
+  "datos": "Se conservan vinculaciones por perfil y la opción de títulos ocultos. Cálculos, almacenamiento y motores IA sin cambios en el ajuste compacto.",
+  "limites": [
+    "El launcher conserva el tamaño de instancias ya colocadas; el usuario debe arrastrar sus bordes para reducirlas.",
+    "Las imágenes son renders Android con datos ficticios, no capturas de la pantalla de inicio real.",
+    "Compilación y pruebas debug de 1.6.1. El build anterior debug/release y lint 1.6 pasó; el segundo build 1.6 fue detenido por el ajuste de tamaño. No se entrega un APK release antiguo como si fuera 1.6.1.",
+    "No se repiten pruebas remotas de Google, Moodle, IA ni reconocimiento de voz real."
+  ]
+}

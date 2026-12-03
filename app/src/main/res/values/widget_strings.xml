@@ -1,0 +1,6 @@
+<resources>
+<string name="widget_pending_name">Tareas pendientes</string><string name="widget_pending_description">Consulta tus próximos vencimientos</string>
+<string name="widget_capture_name">Registrar tarea</string><string name="widget_capture_description">Crea por texto, audio o importación</string>
+<string name="widget_next_name">Próxima sesión de estudio</string><string name="widget_next_description">Consulta tu siguiente sesión programada</string>
+<string name="widget_progress_name">Progreso de tareas</string><string name="widget_progress_description">Completadas sobre el total registrado</string>
+</resources>

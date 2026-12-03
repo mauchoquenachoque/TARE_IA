@@ -1,5 +1,6 @@
 package com.tareia.app.ui.theme
 
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
@@ -45,5 +46,12 @@ class ContrasteTest {
 
     @Test fun familiasDeCursos() {
         (FamiliasClaro + FamiliasOscuro).forEach { aa("familia ${it.nombre}", it.contenido, it.contenedor) }
+    }
+    @Test fun estadosTonalesDeStitchMantienenContrasteAA() {
+        listOf(EstadosClaro to Color.White, EstadosOscuro to HojaOscuro).forEach { (states, surface) ->
+            listOf(states.exito,states.ambar,states.lacre).forEach { color ->
+                aa("Estado sobre superficie tonal",color,color.copy(alpha=.12f).compositeOver(surface))
+            }
+        }
     }
 }

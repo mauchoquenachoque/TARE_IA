@@ -9,12 +9,12 @@ import androidx.compose.ui.unit.dp
  * las tarjetas de contenido, más suaves.
  */
 internal val TareiaShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),   // celdas del tablero, chips
-    medium = RoundedCornerShape(16.dp),  // tarjetas
-    large = RoundedCornerShape(20.dp),   // diálogos, hojas
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),   // celdas del tablero, chips
+    medium = RoundedCornerShape(20.dp),  // tarjetas
+    large = RoundedCornerShape(24.dp),   // diálogos, hojas
     extraLarge = RoundedCornerShape(28.dp),
 )
 
 /** Forma de celda de elemento (logo, cursos, contadores). */
-val FormaCelda = RoundedCornerShape(10.dp)
+val FormaCelda = RoundedCornerShape(12.dp)

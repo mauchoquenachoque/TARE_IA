@@ -37,7 +37,7 @@ data class EstadoColores(
 
 internal val EstadosClaro = EstadoColores(
     sello = Color(0xFF1E7A6D), lacre = Color(0xFFB93A0B),
-    ambar = Color(0xFF8A5A00), exito = Color(0xFF2E7D32),
+    ambar = Color(0xFF8A5A00), exito = Color(0xFF1B6B46),
 )
 internal val EstadosOscuro = EstadoColores(
     sello = Color(0xFF5CC2AE), lacre = Color(0xFFFF8A5B),
@@ -67,3 +67,4 @@ internal val FamiliasClaro = listOf(
 internal val FamiliasOscuro = FamiliasClaro.map {
     Familia(it.nombre, contenedor = it.contenido, contenido = it.contenedor)
 }
+

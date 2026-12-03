@@ -59,7 +59,7 @@ class ComponentesTest {
 
     @Test fun estadoPorValidarLlevaSelloIA() {
         conTema { StatusBadge("Pendiente de validar") }
-        rule.onNodeWithContentDescription("Sugerido automáticamente: Por validar").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Estado: Pendiente de validar").assertIsDisplayed()
     }
 
     @Test fun estadoNoEsUnBotonFalso() {
@@ -88,9 +88,9 @@ class ComponentesTest {
         conTema {
             TaskCard(tarea, onToggle = { llamadas++; tarea = tarea.copy(status = "Completada") }, onEdit = {}, onDelete = {})
         }
-        rule.onNodeWithText("Completar").performClick()
+        rule.onNodeWithContentDescription("Completar").performClick()
         assertEquals(1, llamadas)
-        rule.onNodeWithText("Marcar pendiente").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Marcar pendiente").assertIsDisplayed()
         rule.onNodeWithContentDescription("Estado: Completada").assertExists()
     }
 

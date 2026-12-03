@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,25 +29,35 @@ enum class Destino(val etiqueta: String, val icono: ImageVector, val principal: 
     // Barra inferior
     Inicio("Inicio", Icons.Outlined.Home, principal = true),
     Tareas("Tareas", Icons.Outlined.TaskAlt, principal = true),
-    Importar("Importar", Icons.Outlined.DocumentScanner, principal = true),
+    Apuntes("Materiales", Icons.AutoMirrored.Outlined.StickyNote2, principal = true),
     Plan("Plan", Icons.Outlined.CalendarMonth, principal = true),
     Mas("Más", Icons.Outlined.GridView, principal = true),
 
     // Herramientas (desde «Más»)
     Cursos("Cursos", Icons.Outlined.School),
-    Horario("Horario", Icons.Outlined.Schedule),
-    Apuntes("Apuntes", Icons.AutoMirrored.Outlined.StickyNote2),
+    Horario("Disponibilidad de estudio", Icons.Outlined.Schedule),
+    Importar("Revisar importación", Icons.Outlined.DocumentScanner),
     SinClasificar("Sin clasificar", Icons.Outlined.Inbox),
     Papelera("Papelera", Icons.Outlined.DeleteOutline),
-    Integraciones("Integraciones", Icons.Outlined.Link),
-    Calendario("Calendario", Icons.Outlined.Event),
+    Integraciones("Aula Virtual UPT", Icons.Outlined.Link),
+    Calendario("Google Calendar", Icons.Outlined.Event),
     Reporte("Reporte", Icons.Outlined.PictureAsPdf),
     IA("IA", Icons.Outlined.AutoAwesome),
     Perfil("Perfil", Icons.Outlined.AccountCircle),
-    Permisos("Permisos", Icons.Outlined.Security);
+    Permisos("Permisos", Icons.Outlined.Security),
+    Ajustes("Ajustes", Icons.Outlined.Settings);
 
     companion object {
         val principales = entries.filter { it.principal }
-        val herramientas = entries.filterNot { it.principal }
+        val herramientas = listOf(Cursos, Horario, Integraciones, SinClasificar, Reporte, Papelera, Ajustes)
     }
+}
+
+/** Un mismo destino padre para Atrás del sistema y el botón de la barra superior. */
+internal fun parentDestination(page: Destino, importReturn: Destino = Destino.Tareas): Destino = when (page) {
+    Destino.Importar -> importReturn
+    Destino.Perfil, Destino.Permisos, Destino.Calendario -> Destino.Ajustes
+    Destino.Horario -> Destino.Mas
+    Destino.Ajustes, Destino.IA -> Destino.Mas
+    else -> if (page.principal) Destino.Inicio else Destino.Mas
 }

@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.provider.OpenableColumns
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -22,16 +23,26 @@ object DocumentProcessor {
 
     fun extractText(context: Context, uri: Uri): String {
         val mime = context.contentResolver.getType(uri).orEmpty().lowercase(Locale.ROOT)
-        if (mime == "text/plain" || mime == "text/csv") {
+        val displayName = runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+            }
+        }.getOrNull().orEmpty().lowercase(Locale.ROOT)
+
+        if (mime in setOf("text/plain", "text/csv", "application/csv") || displayName.endsWith(".txt") || displayName.endsWith(".csv")) {
             return context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
-                val text = reader.readText()
+                val text = reader.readText().removePrefix("\uFEFF")
                 require(text.length <= 1_000_000) { "El texto supera el tamaño permitido para esta importación." }
                 text
             }.orEmpty()
         }
+        if (mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || displayName.endsWith(".docx")) {
+            return context.contentResolver.openInputStream(uri)?.use { CourseDocumentReader.readDocx(it) }
+                ?: throw IllegalArgumentException("No se pudo abrir el documento Word seleccionado.")
+        }
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         try {
-            if (mime == "application/pdf" || uri.toString().lowercase(Locale.ROOT).endsWith(".pdf")) {
+            if (mime == "application/pdf" || displayName.endsWith(".pdf") || uri.toString().lowercase(Locale.ROOT).endsWith(".pdf")) {
                 return recognizePdf(context, uri, recognizer)
             }
             val image = InputImage.fromFilePath(context, uri)
@@ -50,9 +61,11 @@ object DocumentProcessor {
                 val output = StringBuilder()
                 for (index in 0 until renderer.pageCount) {
                     renderer.openPage(index).use { page ->
-                        val width = (page.width * 1.6f).toInt().coerceAtLeast(800)
-                        val height = (page.height * 1.6f).toInt().coerceAtLeast(1000)
+                        val scale = minOf(1.6f, 3000f / maxOf(page.width, page.height).coerceAtLeast(1))
+                        val width = (page.width * scale).toInt().coerceAtLeast(1)
+                        val height = (page.height * scale).toInt().coerceAtLeast(1)
                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        bitmap.eraseColor(android.graphics.Color.WHITE)
                         val matrix = Matrix().apply { postScale(width.toFloat() / page.width, height.toFloat() / page.height) }
                         page.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         try {

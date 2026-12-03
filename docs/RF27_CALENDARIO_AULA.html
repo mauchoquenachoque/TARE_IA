@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>RF-27 — Calendario del aula</title>
+<style>body{font:16px system-ui;line-height:1.55;max-width:1050px;margin:36px auto;padding:20px;color:#1d2c3d}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd4de;padding:10px;text-align:left}code{overflow-wrap:anywhere}</style>
+<h1>RF-27: suscripción al calendario del aula por URL</h1>
+<p>Solicitud del 1 de diciembre de 2026. Actor: estudiante con perfil local o sesión Google. Propósito: incorporar las actividades con fecha publicadas por el aula y conocer sus cambios y próximos vencimientos. No requiere un token REST de Moodle ni autorización de Google Calendar.</p>
+<h2>Descripción del requerimiento</h2>
+<p>El sistema permitirá pegar la URL HTTPS de exportación o suscripción iCalendar del aula, confirmar la conexión e importar sus eventos futuros. Mantendrá una consulta periódica y una actualización manual. Actualizará las fechas de los eventos ya identificados, notificará cambios detectados y emitirá recordatorios de vencimiento cuando el usuario permita notificaciones.</p>
+<h2>Flujo</h2><ol>
+<li>Abrir Más → Integraciones → Calendario del Aula Virtual.</li>
+<li>Pegar el enlace obtenido en Calendario → Exportar calendario → Obtener URL del calendario.</li>
+<li>Confirmar «Conectar e importar». La app valida y descarga el calendario por HTTPS; si el enlace falla, conserva las actividades anteriores.</li>
+<li>Mostrar actividades, fecha/hora local, origen, resultado y última consulta. La URL guardada se presenta mediante el nombre del servidor, nunca en claro.</li>
+<li>Permitir activar notificaciones, actualizar ahora, cambiar el enlace y desconectar.</li>
+</ol>
+<h2>Reglas de negocio</h2>
+<table><tr><th>Código</th><th>Regla</th></tr>
+<tr><td>RN-A01</td><td>Identificar eventos por UID y, si existe, RECURRENCE-ID, dentro de la suscripción del perfil. Reconsultar el mismo evento no crea otra actividad.</td></tr>
+<tr><td>RN-A02</td><td>Importar nuevos eventos futuros con fecha válida. Conservar hora y zona cuando existan. Para eventos que solo indican fecha, usar 23:59 locales como referencia explícita para los avisos.</td></tr>
+<tr><td>RN-A03</td><td>Al detectar un cambio real de fecha u hora remota, actualizar la actividad existente, reprogramar sus avisos y notificar antes/después. No notificar repetidamente la misma revisión.</td></tr>
+<tr><td>RN-A04</td><td>Conservar el estado Completada y las asignaciones manuales de curso. El calendario no acredita si una tarea fue entregada en Moodle: el estudiante debe marcarla completada en TARE·IA.</td></tr>
+<tr><td>RN-A05</td><td>No eliminar eventos ausentes: una exportación como «próximos eventos» puede dejar de incluirlos por su ventana temporal. Solo STATUS:CANCELLED cancela una actividad ya importada.</td></tr>
+<tr><td>RN-A06</td><td>No volver a importar automáticamente una actividad eliminada por el usuario durante la misma suscripción. Restaurarla desde la papelera permite continuar sus actualizaciones.</td></tr>
+<tr><td>RN-A07</td><td>Programar avisos locales 24 horas y 1 hora antes. Si una actividad se importa dentro de ese intervalo, emitir el aviso correspondiente una vez. No avisar de tareas completadas, canceladas, vencidas o con recordatorios desactivados.</td></tr>
+<tr><td>RN-A08</td><td>Consultar aproximadamente cada 15 minutos cuando haya red, usando WorkManager. El sistema operativo puede retrasar las consultas y alarmas. Los cambios se detectan al consultar, no mediante notificaciones push del aula.</td></tr>
+<tr><td>RN-A09</td><td>La URL puede contener un token privado. Guardarla cifrada con Android Keystore, ligada al perfil, y no incluirla en logs, WorkManager InputData, código, informes o APK como configuración del usuario.</td></tr>
+<tr><td>RN-A10</td><td>Desconectar elimina el enlace privado y detiene las consultas; mantiene las actividades y sus recordatorios locales. No cambia el calendario del aula ni crea/actualiza eventos Google automáticamente.</td></tr>
+<tr><td>RN-A11</td><td>Conservar importaciones y ediciones concurrentes. Una acción en pantalla, por ejemplo completar una tarea, no puede sobrescribir una nueva fecha recibida en segundo plano.</td></tr>
+</table>
+<h2>Validaciones y límites</h2>
+<p>Solo HTTPS sin credenciales incrustadas en el host, fragmentos ni puertos alternativos. No seguir redirecciones que puedan exponer el enlace. Se rechazan páginas HTML de acceso y descargas incompletas, demasiado grandes o incompatibles. Límite: 5 MB y 2000 VEVENT por consulta.</p>
+<p>Compatible con VEVENT de Moodle, líneas plegadas UTF-8, texto escapado, UTC, TZID reconocidos por Android, fechas sin hora, cancelaciones y SEQUENCE. Las reglas de repetición RRULE/RDATE/EXRULE no se expanden: se rechaza esa exportación con un mensaje explícito, conservando los datos. Eventos individuales inválidos se omiten y se cuentan.</p>
+<p>La eliminación de una actividad ausente no se infiere; no hay notificaciones de «entrega realizada» ni lectura de calificaciones. Las sesiones de estudio y los eventos Google requieren revisión del usuario si cambia un plazo. Se deduplica por identidad del evento, sin fusionar automáticamente actividades manuales o importadas por otras conexiones.</p>
+<p>Android puede impedir trabajo en segundo plano por falta de red, ahorro de batería o una detención forzada; al volver a abrir la app se recupera la programación. Si el permiso de notificaciones está desactivado, las actividades se siguen actualizando, pero no se garantiza recuperar retrospectivamente avisos de cambios ocurridos mientras estaban bloqueados.</p>
+<h2>Criterios de aceptación</h2><ol>
+<li>Conectar una exportación válida y comprobar tareas con fecha/hora local.</li>
+<li>Actualizar dos veces sin duplicar actividades o repetir avisos de la misma revisión.</li>
+<li>Simular cambio de fecha, incluso de hora dentro del mismo día: conservar ID, actualizar el plazo y emitir antes/después.</li>
+<li>Comprobar avisos en ventana de 24 h y 1 h, deduplicación, tarea completada y permiso denegado.</li>
+<li>Conservar datos ante enlace revocado, falta de red, HTML o descarga inválida.</li>
+<li>Verificar cifrado, separación de perfiles, persistencia al reiniciar y un único trabajo periódico activo.</li>
+<li>Cancelar la confirmación sin suscribirse; desconectar únicamente tras confirmar; acceder con texto grande y teclado.</li>
+</ol>
+<h2>Estado de validación</h2><p>Las pruebas y los resultados finales se entregan en la carpeta Aula_Calendario_2026_12_01. Distinguir fixtures de cambios de fecha y notificaciones de la consulta real del aula; no se modifican fechas en el servidor universitario para probar.</p>
+<h2>Referencias</h2><ul><li><a href="https://datatracker.ietf.org/doc/html/rfc5545">RFC 5545 — iCalendar</a></li><li><a href="https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work">WorkManager: tareas periódicas y restricciones</a></li><li><a href="https://developer.android.com/develop/ui/compose/notifications/notification-permission">Permiso de notificaciones Android</a></li></ul>
+</html>

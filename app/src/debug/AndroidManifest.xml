@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- La Activity vacía del ejecutor Compose no instala el splash de MainActivity. -->
+        <activity android:name="androidx.activity.ComponentActivity" android:theme="@style/AppTheme" />
+    </application>
+</manifest>

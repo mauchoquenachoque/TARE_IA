@@ -58,8 +58,9 @@ class ImportarFlowTest {
     @Test fun descartarUnaPropuestaMantieneElDocumento() {
         val estado = montar(TaskDraft("Examen final", "", "2026-11-25", "Local"))
         rule.onNodeWithText("Descartar esta propuesta").performScrollTo().performClick()
-        rule.onNodeWithText("Sin propuestas pendientes.", substring = true).assertExists()
-        rule.onNodeWithText("Guardar texto completo en Apuntes").assertExists()
+        rule.onNodeWithText("No hay propuestas pendientes.", substring = true).assertExists()
+        rule.onNodeWithText("Solo apunte").performScrollTo().performClick()
+        rule.onNodeWithText("Confirmar y guardar apunte").assertExists()
         assertEquals("Examen de Gestión de Proyectos, 2026-11-25", estado().extractedText)
         assertEquals(0, estado().drafts.size)
     }
@@ -69,9 +70,9 @@ class ImportarFlowTest {
             TaskDraft("Examen", "", "2026-11-25", "Local"),
             TaskDraft("Informe", "", "2026-11-27", "Gemini")
         )
-        rule.onNodeWithText("Descartar todas").performScrollTo().performClick()
+        rule.onNodeWithText("Descartar todas las propuestas").performScrollTo().performClick()
         assertEquals(2, estado().drafts.size)
-        rule.onNodeWithText("Descartar propuestas").performClick()
+        rule.onNodeWithText("Confirmar").performClick()
         assertEquals(0, estado().drafts.size)
         assertEquals("Apunte clase", estado().documentTitle)
     }

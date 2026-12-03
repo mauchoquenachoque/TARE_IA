@@ -22,7 +22,7 @@ internal fun ScheduleScreen(blocks: List<StudyBlock>, onAdd: (StudyBlock) -> Boo
     var end by remember { mutableStateOf("20:00") }
     var label by remember { mutableStateOf("Disponible") }
     var message by remember { mutableStateOf("") }
-    PageHeading("Horario disponible", "Añade bloques libres; el planificador no usará horas ocupadas")
+    PageHeading("Disponibilidad de estudio")
     SurfaceCard {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             weekdays.forEachIndexed { index, name -> FilterChip(day == index + 1, { day = index + 1 }, label = { Text(name.take(3)) }) }

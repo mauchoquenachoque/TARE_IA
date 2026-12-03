@@ -1,0 +1,51 @@
+{
+  "version": "2.0",
+  "versionCode": 10,
+  "fecha": "2026-12-02",
+  "referencias": "Cinco HTML de stitch_redise_o_visual_tare_ia_android y sus cinco adjuntos.",
+  "cambios": [
+    "Cinco pantallas principales reorganizadas según las referencias",
+    "Tema, tipografía local, tarjetas, botones, estados y encabezados compartidos en las pantallas secundarias",
+    "Cambio de tema persistente y menú de cuenta",
+    "Widgets compactos con iconos vectoriales, superficies tonales y progreso circular"
+  ],
+  "jvm_debug": {
+    "tests": 125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jvm_release": {
+    "tests": 125,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android": {
+    "interfaz_y_regresiones": {
+      "pruebas": 44,
+      "resultado": "OK",
+      "evidencia": "ui_checks.txt"
+    },
+    "widgets": {
+      "pruebas": 9,
+      "resultado": "OK",
+      "evidencia": "widget_checks.txt"
+    },
+    "pin_real_conservado": {
+      "pruebas": 1,
+      "resultado": "OK",
+      "evidencia": "pin_check.txt"
+    }
+  },
+  "capturas": "28 capturas de 14 pantallas con datos ficticios, en claro y en oscuro con fuente 130% y ancho 320dp. El marco de prueba no reproduce la sesión real del usuario.",
+  "dominio": "30 archivos de dominio idénticos; se conservan datos, autenticación, motores IA, reglas, sincronización y modelos.",
+  "instalacion": "Debug 2.0 instalado por install -r sin borrar datos. Release 2.0 firmado con la clave existente, sin instalarlo sobre debug.",
+  "limites": [
+    "No se certifican de nuevo Gemini, Google Calendar remoto ni Moodle.",
+    "Las referencias contienen datos ilustrativos; los contadores y estados de la app dependen de los datos reales.",
+    "El progreso corresponde al total registrado, no a una semana sin metadatos de creación.",
+    "La disponibilidad sigue mostrando bloques locales, no una agenda completa de Google.",
+    "Los iconos de Materiales representan el origen del apunte; no inventan archivos originales o miniaturas inexistentes."
+  ]
+}

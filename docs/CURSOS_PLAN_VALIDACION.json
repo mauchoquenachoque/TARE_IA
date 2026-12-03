@@ -1,0 +1,69 @@
+{
+  "fecha": "2026-12-01",
+  "version": "1.1",
+  "versionCode": 2,
+  "alcance": [
+    "RF-28: importar cursos con revisión individual",
+    "RF-07/10: filtros y páginas de cinco actividades; propuesta visual",
+    "RF-24: módulo de audio superior"
+  ],
+  "unitarias_debug": {
+    "tests": 78,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 78,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "compilacion_y_lint_debug": "correctos",
+  "compilacion_y_lint_release": "correctos",
+  "dispositivo": {
+    "ocr_documentos_almacenamiento": {
+      "aprobadas": 6,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "courses_device_tests.txt"
+    },
+    "interfaz_cursos_plan_y_regresion_aula": {
+      "aprobadas": 15,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "ui_tests.txt"
+    },
+    "regresion_aula_real": {
+      "aprobadas": 8,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "aula_regression.txt"
+    },
+    "regresion_sesion_google": {
+      "aprobadas": 1,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "google_regression.txt"
+    }
+  },
+  "datos_usuario": "Las pruebas nuevas usan contextos de almacenamiento aislados y cursos/actividades sintéticos. La regresión aula vuelve a consultar la suscripción real ya autorizada. No modifica Moodle ni eventos de Google.",
+  "entorno_ui": "MIUI bloquea startActivitySync desde segundo plano. Foreground-TestActivity.ps1 lanza explícitamente el mismo intent solo después del rechazo del sistema; no se modificaron permisos de seguridad. Las 15 pruebas finalizaron sin fallos.",
+  "configuracion_pantalla": "Se comprobó el valor original 0 al terminar; el intento temporal de mantenerla despierta no fue aplicado por el dispositivo.",
+  "planificador": "local; no se llama a un modelo generativo para proponer sesiones",
+  "ocr": "ML Kit local; extracción de nombres orientativa y confirmación obligatoria",
+  "limites": [
+    "20 MB por archivo; PDF hasta 30 páginas; 120000 caracteres y 50 candidatos",
+    "Word .docx con texto; imágenes dentro de Word requieren exportar a PDF",
+    "Revisar nombres, códigos y columnas leídos por OCR",
+    "Dictado del servicio Android: puede necesitar Internet; no probado con voz física por los tests sintéticos",
+    "La captura física de cámara y proveedores externos del selector requieren prueba manual; se probaron imágenes, PDF y Word mediante URI FileProvider",
+    "El calendario del aula conserva sus límites de consulta periódica, permisos y ahorro de batería"
+  ],
+  "apk_debug_instalado_sin_borrar_datos": true,
+  "apk_release_instalado": false,
+  "firma_release": "misma clave de producción anterior; no compatible para instalar directamente sobre el APK debug",
+  "url_privada_aula_incluida": false,
+  "claves_privadas_de_firma_incluidas": false,
+  "publicado_github": false
+}

@@ -79,3 +79,6 @@ Código en `ui/components/`. Capturas `docs/marca/fase2-*.png`.
 - ~~**Fase 1:** dividir `MainActivity.kt`, eliminar alias y añadir navegación tipada.~~ Hecho (ver `AGENTS.md` › Estructura de la UI).
 - ~~**Fase 2:** componentes firma.~~ Hecho (ver «Componentes firma»).
 - ~~**Fase 3:** pruebas y auditoría.~~ Hecho: ver `docs/AUDITORIA_UI.md` (28 pruebas automáticas, contraste AA, 17 pantallas auditadas, evaluación heurística y pendientes priorizados).
+
+## Rediseño autorizado de Stitch (2 de diciembre de 2026)
+Los cinco HTML aportados por el usuario son la referencia visual vigente para la versión 2.0. Theme.kt recoge sus superficies, paleta clara/oscura, acento amarillo y jerarquía. Type.kt conserva los alias técnicos Archivo/Atkinson/AtkinsonMono para compatibilidad, pero los asigna a Red Hat Display, Radio Canada Big y Source Code Pro, respectivamente; archivos locales y licencias en docs/licencias. Los monogramas y colores estables por curso se conservan. Véase REDISENIO_STITCH.html.

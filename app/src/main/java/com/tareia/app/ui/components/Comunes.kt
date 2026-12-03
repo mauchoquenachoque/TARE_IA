@@ -2,6 +2,12 @@ package com.tareia.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +34,10 @@ import com.tareia.app.ui.theme.TareiaTheme
 @Composable
 internal fun PageHeading(title: String, subtitle: String = "") {
     Column(verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            Icon(headingIcon(title),null,Modifier.size(26.dp),tint=MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
+        }
         if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -41,14 +50,14 @@ internal fun SectionTitle(text: String) {
 
 @Composable
 internal fun SurfaceCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    Card(modifier.fillMaxWidth(), shape=MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
         Column(Modifier.fillMaxWidth().padding(Espacio.lg), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
 @Composable
 internal fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth()) { Text(text) }
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().padding(vertical=2.dp)) { actionIcon(text)?.let { Icon(it,null,Modifier.size(20.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)) }; Text(text) }
 }
 
 /**
@@ -58,21 +67,13 @@ internal fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = M
  */
 @Composable
 internal fun StatusBadge(status: String, modifier: Modifier = Modifier) {
-    // Lo pendiente de validar viene de IA o de una importación: lleva el sello IA.
-    if (status == "Pendiente de validar") { SelloIA("Por validar", modifier); return }
-    val estados = TareiaTheme.colores.estados
-    val color: Color = when (status) {
-        "Completada" -> estados.exito
-        "Pendiente de validar" -> estados.sello
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Surface(
-        modifier = modifier.semantics { contentDescription = "Estado: $status" },
-        shape = MaterialTheme.shapes.small,
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, color),
-        contentColor = color,
-    ) {
-        Text(status, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = Espacio.sm, vertical = Espacio.xs))
+    val states=TareiaTheme.colores.estados
+    val done=status.contains("completad",true)
+    val color=when { done -> states.exito;status=="Pendiente de validar" -> states.ambar;status=="Cancelada" -> MaterialTheme.colorScheme.error;else -> MaterialTheme.colorScheme.onSurfaceVariant }
+    Surface(modifier=modifier.semantics {contentDescription="Estado: $status"},shape=androidx.compose.foundation.shape.RoundedCornerShape(50),color=color.copy(alpha=.12f),contentColor=color) {
+        Row(Modifier.padding(horizontal=8.dp,vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
+            Icon(if(done) Icons.Outlined.CheckCircle else if(status=="Cancelada") Icons.Outlined.Cancel else if(status=="Pendiente de validar") Icons.Outlined.Pending else Icons.Outlined.RadioButtonUnchecked,null,Modifier.size(14.dp))
+            Text(if(status=="Pendiente de validar") "Por validar" else status,style=MaterialTheme.typography.labelSmall)
+        }
     }
 }

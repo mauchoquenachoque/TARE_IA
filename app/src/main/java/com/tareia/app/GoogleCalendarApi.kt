@@ -129,7 +129,8 @@ internal object GoogleCalendarApi {
         val zone = ZoneId.systemDefault()
         val dueDate = runCatching { LocalDate.parse(task.dueDate) }
             .getOrElse { throw IllegalArgumentException("La tarea no tiene una fecha límite válida.") }
-        val start = dueDate.atTime(9, 0).atZone(zone)
+        val start = if (task.dueHasTime && task.dueAtMillis != null) java.time.Instant.ofEpochMilli(task.dueAtMillis).atZone(zone)
+            else dueDate.atTime(9, 0).atZone(zone)
         val end = start.plusMinutes(30)
         fun dateTime(value: java.time.ZonedDateTime) = JSONObject()
             .put("dateTime", value.toOffsetDateTime().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))

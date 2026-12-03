@@ -4,7 +4,7 @@
 Android nativo, Kotlin 2.3.21, Jetpack Compose con Material 3, Gradle Wrapper 8.13, AGP 8.13.2, JDK 17 o 21, `compileSdk=35`, `minSdk=28`. **No es una aplicación React, Next.js ni una webview.**
 
 ## Orden de lectura obligatorio
-1. `MATRIZ_RF01_RF26.md` — alcance vigente RF-01 a RF-26 (el RF-27 aparece solo en documentación histórica).
+1. `MATRIZ_RF01_RF26.md` — alcance base RF-01 a RF-26 y extensión RF-27: suscripción al calendario del Aula Virtual (2026-12-01). Distinguir esta extensión del antiguo RF-27 de la documentación histórica; detalle en `docs/RF27_CALENDARIO_AULA.html`.
 2. `PLAN_ADOPCION_ANDROID_COMPOSE.md` — ruta de trabajo móvil y adaptación de las dos referencias originales.
 3. `PLAN_ADOPCION_SKILLS.md` y `AUDITORIA_RF01_RF27.md` — originales suministrados y conservados.
 4. `README_SKILLS_ANDROID.md` y `.agents/skills/android-*/SKILL.md` — instrucciones operativas para frontend nativo.

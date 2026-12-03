@@ -1,0 +1,79 @@
+{
+  "fecha": "2026-12-02",
+  "version": "1.3",
+  "versionCode": 4,
+  "alcance": [
+    "RF-01: PIN por perfil y perfiles exclusivamente locales independientes",
+    "RF-06/RF-27: revisión y vinculación de cursos del Aula Virtual"
+  ],
+  "unitarias_debug": {
+    "tests": 93,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "unitarias_release": {
+    "tests": 93,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "compilacion_y_lint_debug_release": "correctos",
+  "android": {
+    "almacenamiento_pin_cuentas": {
+      "aprobadas": 16,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "account_final.txt"
+    },
+    "pantallas_pin_y_cursos": {
+      "aprobadas": 4,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "ui_final.txt"
+    },
+    "regresion_aula_y_sincronizacion_real": {
+      "aprobadas": 8,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "aula_final.txt"
+    },
+    "configuracion_pin_real_persistida": {
+      "aprobadas": 1,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "pin_persistence.txt"
+    },
+    "metadatos_cursos_calendario_real": {
+      "aprobadas": 1,
+      "fallidas": 0,
+      "omitidas": 0,
+      "evidencia": "aula_metadata_live.txt"
+    }
+  },
+  "calendario_real_conteos_sin_datos_personales": {
+    "events": 21,
+    "withCourseCategories": 21,
+    "withoutCourseCategories": 0,
+    "multipleCategories": 0
+  },
+  "confirmacion_manual_pin": "El usuario configuró su PIN, cerró sesión, seleccionó su perfil y confirmó que entró y recuperó sus actividades.",
+  "confirmacion_manual_nombres_cursos": "El usuario confirmó que el aula devuelve códigos de curso y que la interfaz ofrece vincularlos a los nombres de sus cursos guardados. No se afirma que ya haya confirmado relaciones reales.",
+  "almacenamiento_relaciones_curso": "Incluidas en el snapshot cifrado de la cuenta junto con cursos y tareas, para guardar la relación y sus efectos en una sola actualización.",
+  "datos_usuario": "Sin desinstalación ni borrado. Pruebas de cuentas y pantalla con datos ficticios aislados. Consulta y sincronización del calendario real ya autorizadas; sin crear cursos reales ni eventos externos automáticamente.",
+  "limites": [
+    "No agrega copia de seguridad ni sincronización de datos entre dispositivos.",
+    "El PIN abre datos locales. Las operaciones Google requieren autorización válida para la cuenta correspondiente.",
+    "Cambiar el PIN exige el actual. Desactivarlo exige además una sesión Google coincidente; los perfiles exclusivamente locales conservan su PIN.",
+    "Un evento antiguo fuera de la ventana del feed y sin categorías guardadas necesita asignación manual desde Plan.",
+    "Las asignaciones anteriores no vacías se conservan como manuales. Las categorías ambiguas requieren revisión.",
+    "La prueba de dos PIN distintos utiliza perfiles sintéticos; la comprobación manual real se realizó en el perfil elegido por el usuario.",
+    "No se volvió a certificar Calendar REST, Moodle por token ni IA con esta entrega."
+  ],
+  "apk_debug_instalado": true,
+  "apk_release_instalado": false,
+  "firma_release": "misma clave de producción existente; no instalar directamente sobre la versión debug",
+  "claves_privadas_incluidas": false,
+  "enlace_privado_aula_incluido": false,
+  "publicado_github": false
+}

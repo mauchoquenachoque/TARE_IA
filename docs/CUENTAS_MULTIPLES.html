@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Cuentas Google: espacios locales independientes</title>
+<style>body{font:16px system-ui;max-width:850px;margin:40px auto;padding:20px;line-height:1.6}h1,h2{color:#245848}</style>
+<h1>RF-01: cambio de cuenta Google</h1>
+<p>La restricción anterior impedía iniciar sesión con un correo distinto al perfil guardado. La versión 1.2 permite iniciar sesión con diferentes cuentas de Google en el mismo dispositivo, mediante espacios locales independientes.</p>
+<h2>Comportamiento</h2>
+<ul><li>Cada cuenta conserva sus cursos, actividades, notas, sesiones de estudio, horario y papelera.</li>
+<li>Las conexiones y credenciales de Moodle, Aula Virtual e IA, junto con los borradores de importación, pertenecen al espacio de esa cuenta.</li>
+<li>Una cuenta nueva comienza con un espacio vacío. Volver a una cuenta anterior restaura sus datos locales guardados en este dispositivo.</li>
+<li>Cerrar sesión conserva los datos y suspende sus avisos. Al abrir el espacio correspondiente, se reprograman sus recordatorios.</li>
+<li>La identidad se obtiene de la sesión verificada por Firebase. El correo de un perfil vinculado no se cambia escribiendo otra dirección en el formulario.</li>
+<li>La migración del perfil anterior conserva una copia original y permite reanudar una copia interrumpida.</li></ul>
+<h2>Alcance</h2>
+<p>La versión 1.3 añade PIN por perfil, selector de perfiles y creación de perfiles exclusivamente locales independientes. Ver <a href="PIN_Y_CURSOS_AULA.html">PIN y cursos del Aula Virtual</a> para el flujo actualizado.</p>
+<p>La separación de cuentas no implementa copia de seguridad ni sincronización de cursos o actividades entre dispositivos. Las operaciones sobre Google Calendar siguen requiriendo autorización y confirmación del usuario. No se modifican las firmas ni la configuración Firebase.</p>
+<h2>Verificación</h2>
+<p>El arranque espera el primer evento de AuthStateListener antes de preparar el espacio o mostrar el formulario. Los receptores en segundo plano no cierran una sesión porque currentUser sea temporalmente nulo. Firebase documenta este estado durante su inicialización: <a href="https://firebase.google.com/docs/auth/android/manage-users">Manage Users in Firebase, Android</a>.</p>
+<p>Se incorporan pruebas JVM de normalización de identidad y pruebas Android de migración, restauración, aislamiento de credenciales, rechazo de escrituras ajenas y bloqueo de avisos de cuentas inactivas. Las pruebas optativas del teléfono comparan identificadores cifrados antes y después de actualizar y requieren selección manual de las cuentas Google. Consultar los resultados de ejecución entregados para distinguir pruebas ejecutadas y pendientes.</p>
+</html>

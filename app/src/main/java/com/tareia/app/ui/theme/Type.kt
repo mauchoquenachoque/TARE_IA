@@ -20,13 +20,13 @@ import com.tareia.app.R
 
 @OptIn(ExperimentalTextApi::class)
 private fun archivo(weight: FontWeight) = Font(
-    R.font.archivo_variable, weight = weight,
+    R.font.red_hat_display, weight = weight,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
 )
 
 @OptIn(ExperimentalTextApi::class)
 private fun mono(weight: FontWeight) = Font(
-    R.font.atkinson_mono_variable, weight = weight,
+    R.font.source_code_pro, weight = weight,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
 )
 
@@ -35,10 +35,9 @@ val Archivo = FontFamily(
     archivo(FontWeight.SemiBold), archivo(FontWeight.Bold), archivo(FontWeight.ExtraBold),
 )
 
-val Atkinson = FontFamily(
-    Font(R.font.atkinson_regular, FontWeight.Normal),
-    Font(R.font.atkinson_bold, FontWeight.Bold),
-)
+@OptIn(ExperimentalTextApi::class)
+private fun radio(weight: FontWeight) = Font(R.font.radio_canada_big, weight=weight, variationSettings=FontVariation.Settings(FontVariation.weight(weight.weight)))
+val Atkinson = FontFamily(radio(FontWeight.Normal), radio(FontWeight.Medium), radio(FontWeight.SemiBold), radio(FontWeight.Bold))
 
 val AtkinsonMono = FontFamily(mono(FontWeight.Normal), mono(FontWeight.Medium), mono(FontWeight.Bold))
 
@@ -51,9 +50,9 @@ internal val TareiaTypography = Typography(
     headlineLarge = base.headlineLarge.copy(fontFamily = Archivo, fontWeight = FontWeight.Bold),
     headlineMedium = base.headlineMedium.copy(fontFamily = Archivo, fontWeight = FontWeight.Bold),
     headlineSmall = base.headlineSmall.copy(fontFamily = Archivo, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
-    titleLarge = base.titleLarge.copy(fontFamily = Archivo, fontWeight = FontWeight.SemiBold),
-    titleMedium = base.titleMedium.copy(fontFamily = Archivo, fontWeight = FontWeight.SemiBold),
-    titleSmall = base.titleSmall.copy(fontFamily = Archivo, fontWeight = FontWeight.SemiBold),
+    titleLarge = base.titleLarge.copy(fontFamily = Atkinson, fontWeight = FontWeight.SemiBold),
+    titleMedium = base.titleMedium.copy(fontFamily = Atkinson, fontWeight = FontWeight.SemiBold),
+    titleSmall = base.titleSmall.copy(fontFamily = Atkinson, fontWeight = FontWeight.SemiBold),
     bodyLarge = base.bodyLarge.copy(fontFamily = Atkinson),
     bodyMedium = base.bodyMedium.copy(fontFamily = Atkinson),
     bodySmall = base.bodySmall.copy(fontFamily = Atkinson),

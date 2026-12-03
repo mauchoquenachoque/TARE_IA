@@ -9,7 +9,7 @@ object AppCheckInitializer {
 
     fun initialize() {
         val appCheck = FirebaseAppCheck.getInstance()
-
+        appCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance())
 
         appCheck.getAppCheckToken(false)
             .addOnSuccessListener {
